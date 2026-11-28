@@ -301,6 +301,40 @@ function TodoRow({
   const recurring = todo.recurring
   const today = doneToday(todo, todayISO())
 
+  // Goal badges. With 2+ goals they get a line of their own under the title,
+  // so the title keeps the row's width instead of wrapping around them.
+  const multiMatch = matches.length >= 2
+  const badges = status === 'aligned' && (
+    <>
+      {(todo.match_level === 'several' || todo.match_level === 'all') && (
+        <span className={`tag match-label match-${todo.match_level}`}>
+          {todo.match_level === 'all' ? 'All goals' : `${matches.length} goals`}
+        </span>
+      )}
+      {matches.slice(0, MAX_CHIPS).map((match) => (
+        <span
+          key={match.id}
+          className="tag tag-accent align-chip"
+          title={manual ? `Linked by you to ${match.title}` : (todo.alignment_reason ?? match.title)}
+        >
+          <TargetIcon aria-hidden />
+          <span className="align-chip-name">{match.title}</span>
+        </span>
+      ))}
+      {matches.length > MAX_CHIPS && (
+        <span
+          className="tag tag-accent align-chip"
+          title={matches
+            .slice(MAX_CHIPS)
+            .map((m) => m.title)
+            .join(', ')}
+        >
+          +{matches.length - MAX_CHIPS}
+        </span>
+      )}
+    </>
+  )
+
   /** Delete now; the toast's Undo puts it back where it was (UNDO.md). */
   const onDelete = () => remove(todo)
 
@@ -428,33 +462,7 @@ function TodoRow({
             )}
           </span>
         )}
-        {status === 'aligned' && (todo.match_level === 'several' || todo.match_level === 'all') && (
-          <span className={`tag match-label match-${todo.match_level}`}>
-            {todo.match_level === 'all' ? 'All goals' : `${matches.length} goals`}
-          </span>
-        )}
-        {status === 'aligned' &&
-          matches.slice(0, MAX_CHIPS).map((match) => (
-            <span
-              key={match.id}
-              className="tag tag-accent align-chip"
-              title={manual ? `Linked by you to ${match.title}` : (todo.alignment_reason ?? match.title)}
-            >
-              <TargetIcon aria-hidden />
-              <span className="align-chip-name">{match.title}</span>
-            </span>
-          ))}
-        {status === 'aligned' && matches.length > MAX_CHIPS && (
-          <span
-            className="tag tag-accent align-chip"
-            title={matches
-              .slice(MAX_CHIPS)
-              .map((m) => m.title)
-              .join(', ')}
-          >
-            +{matches.length - MAX_CHIPS}
-          </span>
-        )}
+        {!multiMatch && badges}
         {status === 'error' && (
           <button
             className="btn btn-ghost retry-link"
@@ -492,6 +500,7 @@ function TodoRow({
           {recurring ? <DotsThreeIcon size={18} aria-hidden /> : <CalendarBlankIcon size={18} aria-hidden />}
         </button>
       </div>
+      {multiMatch && badges && <div className="match-line">{badges}</div>}
       {hintOpen && saved && <HintCard todo={todo} onClose={onToggleHint} />}
       {status === 'unaligned' && (
         <div className="flag-line">

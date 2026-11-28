@@ -384,6 +384,9 @@ a:hover { color: var(--color-accent-800); }
 .todo-row.is-match-all { background: var(--color-match-all-bg); border-left-color: var(--color-match-all-edge); }
 .match-label { flex: none; white-space: nowrap; font-size: 12px; color: var(--color-match-fg); background: transparent; border: 1px solid var(--color-match-several-edge); }
 .match-label.match-all { border-color: var(--color-match-all-edge); }
+/* 2+ goals: the badges sit on their own line, lined up with the title. */
+.match-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 4px 60px; }
+.match-line .align-chip { max-width: 200px; }
 
 /* Recurring to-dos (RECURRING-TODOS.md) */
 .repeat-icon { flex: none; margin-left: -4px; color: var(--color-accent-700); }
