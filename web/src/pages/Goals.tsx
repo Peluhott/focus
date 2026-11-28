@@ -167,7 +167,6 @@ export default function Goals() {
   return (
     <section data-screen-label="Goals" className="goals">
       <header className="goals-header">
-        <h1 className="goals-title">What you're climbing toward</h1>
         <div className="goals-limit">
           <span>
             {active.length} of {limit} slots
@@ -570,7 +569,7 @@ function GoalColumn({
       <div className="goal-section">
         <h6 className="goal-section-label">{todos.length ? `To-dos · ${todos.length}` : 'To-dos'}</h6>
         {todos.length ? (
-          <ul className={`goal-todos${todos.length > 5 ? ' is-faded' : ''}`}>
+          <ul className="goal-todos" tabIndex={0} aria-label="To-dos for this goal">
             {todos.map((t) => (
               <li key={t.id} className="goal-todo">
                 {t.recurring ? <RepeatIcon aria-hidden /> : <CircleIcon aria-hidden />}
