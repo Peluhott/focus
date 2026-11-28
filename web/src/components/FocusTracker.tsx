@@ -6,7 +6,7 @@ import {
   PersonSimpleHikeIcon,
   TargetIcon,
 } from '@phosphor-icons/react'
-import { climbState, fmtN, PEAKS } from '../lib/climb'
+import { climbState, fmtN, peakOf } from '../lib/climb'
 import type { CompletionStats } from '../lib/stats'
 import type { Goal } from '../lib/types'
 
@@ -81,7 +81,7 @@ export default function FocusTracker({
           </div>
           <div className="climb-row">
             <Mountain climb={climb} />
-            <Ladder count={total} level={climb.level} levelsPassed={climb.levelsPassed} />
+            <Ladder level={climb.level} />
           </div>
         </div>
       </div>
@@ -109,11 +109,12 @@ const LEGS: Point[] = [0, 1, 2, 3, 4, 5].map((i) => {
 const STEPS = [1, 2, 3, 4]
 
 function Mountain({ climb }: { climb: ReturnType<typeof climbState> }) {
-  const { c, step, leg, t, peak } = climb
+  const { count, base, step, leg, t, peak } = climb
   const here = lerp(LEGS[leg], LEGS[leg + 1], t)
   const walked = [...LEGS.slice(0, leg + 1), here].map(P).join(' ')
   const ahead = [here, ...LEGS.slice(leg + 1)].map(P).join(' ')
-  const reached = (v: number) => c >= v
+  const reached = (v: number) => count >= v
+  const camp = (k: number) => base + k * step
   const at = (p: Point): CSSProperties => ({ left: px(p[0]), top: py(p[1]) })
 
   return (
@@ -125,23 +126,23 @@ function Mountain({ climb }: { climb: ReturnType<typeof climbState> }) {
           <polyline className="trail-done" points={walked} />
           <path
             className="step-dot"
-            d={STEPS.filter((k) => !reached(k * step)).map((k) => dot(LEGS[k])).join('')}
+            d={STEPS.filter((k) => !reached(camp(k))).map((k) => dot(LEGS[k])).join('')}
           />
           <path
             className="step-dot done"
-            d={STEPS.filter((k) => reached(k * step)).map((k) => dot(LEGS[k])).join('')}
+            d={STEPS.filter((k) => reached(camp(k))).map((k) => dot(LEGS[k])).join('')}
           />
         </svg>
         {STEPS.map((k) => (
           <span
             key={k}
-            className={`step-label${reached(k * step) ? ' reached' : ''}`}
+            className={`step-label${reached(camp(k)) ? ' reached' : ''}`}
             style={{
               ...at(LEGS[k]),
               transform: k % 2 ? 'translate(12px, -50%)' : 'translate(calc(-100% - 12px), -50%)',
             }}
           >
-            {fmtN(k * step)}
+            {fmtN(camp(k))}
           </span>
         ))}
         <FlagPennantIcon className="summit-flag" style={at(LEGS[5])} aria-hidden />
@@ -154,34 +155,41 @@ function Mountain({ climb }: { climb: ReturnType<typeof climbState> }) {
   )
 }
 
-function Ladder({ count, level, levelsPassed }: { count: number; level: number; levelsPassed: number }) {
+/** Levels shown on the ladder: a window around the current one (there's no top). */
+const LADDER_ROWS = 7
+
+function Ladder({ level }: { level: number }) {
+  const first = Math.max(0, level - 3)
+  const rows = Array.from({ length: LADDER_ROWS }, (_, n) => first + n)
   return (
     <div className="ladder" aria-label="Levels">
       <div className="ladder-head">
-        <span className="ladder-number">{levelsPassed}</span>
-        <span className="ladder-caption">{levelsPassed === 1 ? 'level passed' : 'levels passed'}</span>
+        <span className="ladder-number">{level}</span>
+        <span className="ladder-caption">{level === 1 ? 'level passed' : 'levels passed'}</span>
       </div>
-      <ol className="ladder-list" reversed>
-        {PEAKS.map((peak, i) => {
-          const passed = count >= peak
-          const current = i === level && !passed
-          const state = passed ? 'passed' : current ? 'current' : 'ahead'
-          return (
-            <li key={peak} className={`ladder-row ${state}`} aria-current={current ? 'step' : undefined}>
-              <span className="ladder-mark">
-                {passed ? (
-                  <CheckCircleIcon aria-hidden />
-                ) : current ? (
-                  <PersonSimpleHikeIcon aria-hidden />
-                ) : (
-                  <CircleIcon aria-hidden />
-                )}
-              </span>
-              <span className="ladder-level">Level {i + 1}</span>
-              <span className="ladder-peak">{fmtN(peak)}</span>
-            </li>
-          )
-        }).reverse()}
+      <ol className="ladder-list" reversed start={first + LADDER_ROWS}>
+        {rows
+          .map((i) => {
+            const passed = i < level
+            const current = i === level
+            const state = passed ? 'passed' : current ? 'current' : 'ahead'
+            return (
+              <li key={i} className={`ladder-row ${state}`} aria-current={current ? 'step' : undefined}>
+                <span className="ladder-mark">
+                  {passed ? (
+                    <CheckCircleIcon aria-hidden />
+                  ) : current ? (
+                    <PersonSimpleHikeIcon aria-hidden />
+                  ) : (
+                    <CircleIcon aria-hidden />
+                  )}
+                </span>
+                <span className="ladder-level">Level {i + 1}</span>
+                <span className="ladder-peak">{fmtN(peakOf(i))}</span>
+              </li>
+            )
+          })
+          .reverse()}
       </ol>
     </div>
   )
