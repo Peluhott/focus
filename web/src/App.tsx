@@ -23,6 +23,8 @@ import ProjectDetail from './pages/ProjectDetail'
 import Settings from './pages/Settings'
 import Calendar from './pages/Calendar'
 import Notes from './pages/Notes'
+import EmailAction from './pages/EmailAction'
+import Unsubscribe from './pages/Unsubscribe'
 
 function RequireAuth() {
   const { data: user, isPending, isError } = useMe()
@@ -30,7 +32,8 @@ function RequireAuth() {
   const location = useLocation()
   if (isPending || (user && !workspaces.data?.length)) return null
   if (isError) return <p className="shell-main muted">Can't reach the server.</p>
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  // Keep the query too: an email link (/todos?focus=…&ws=…) opens after signing in.
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   return <WorkspaceShell user={user} />
 }
 
@@ -42,7 +45,13 @@ function RequireAuth() {
 function WorkspaceShell({ user }: { user: User }) {
   const { data: list = [] } = useWorkspaces()
   const [workspace, setWorkspace] = useState<Workspace>(() => {
-    const ws = list.find((w) => w.id === user.last_workspace_id)?.id ?? list[0]?.id ?? 0
+    // An email link names the workspace its to-do is in (?ws=).
+    const linked = Number(new URLSearchParams(window.location.search).get('ws'))
+    const ws =
+      list.find((w) => w.id === linked)?.id ??
+      list.find((w) => w.id === user.last_workspace_id)?.id ??
+      list[0]?.id ??
+      0
     setCurrentWorkspace(ws)
     return ws
   })
@@ -112,6 +121,9 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      {/* Reminder email links: no login needed (the token is the permission). */}
+      <Route path="/a/:token" element={<EmailAction />} />
+      <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
       <Route element={<RequireAuth />}>
         <Route path="/" element={<Navigate to="/goals" replace />} />
         <Route path="/todos" element={<Todos />} />

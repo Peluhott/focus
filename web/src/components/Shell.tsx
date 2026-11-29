@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom'
 import { CalendarBlankIcon, MagnifyingGlassIcon, NoteIcon, PlusIcon } from '@phosphor-icons/react'
 import { activeOf, useGoals } from '../lib/goals'
 import { useProjects } from '../lib/projects'
-import { useSettings } from '../lib/settings'
+import { useSettings, useSyncTimezone } from '../lib/settings'
 import { useAlignmentPolling, useTodos } from '../lib/todos'
 import { errorMessage } from '../lib/optimistic'
 import { openSearch } from '../lib/overlays'
@@ -28,6 +28,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   // "open" = everything but archived; shares the Projects page's default cache.
   const { data: projects } = useProjects('open', 'all')
   const { data: settings } = useSettings()
+  useSyncTimezone()
   useAlignmentPolling(todos)
   const { workspace, switching, switchTo } = useWorkspace()
   const { data: workspaces } = useWorkspaces()

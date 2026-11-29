@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowClockwiseIcon, CalendarPlusIcon, CaretRightIcon, FeatherIcon } from '@phosphor-icons/react'
 import DatePicker from './DatePicker'
 import { moveLabel, pastLabel } from '../lib/dates'
@@ -25,14 +25,20 @@ export default function CatchUp({
   open,
   onToggle,
   onOpenSomeday,
+  pick,
 }: {
   items: Todo[]
   today: string
   open: boolean
   onToggle: () => void
   onOpenSomeday: () => void
+  /** Open this row's "Move to later" picker (a reminder email's link). */
+  pick?: { id: number } | null
 }) {
   const [pickerFor, setPickerFor] = useState<number | null>(null)
+  useEffect(() => {
+    if (pick) setPickerFor(pick.id)
+  }, [pick])
   const update = useUpdateTodo()
   const letGo = useLetGo()
   const backToList = useBackToList()

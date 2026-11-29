@@ -81,7 +81,28 @@ export type Settings = {
   ai_limit: 'user' | 'global' | null
   /** When the cap lifts (1st of next month, UTC). */
   ai_limit_resets_at: string | null
+  /** Reminder emails can be sent (SES set up on the server). */
+  email_available: boolean
+  /** The user's IANA timezone (the browser's); emails wait until it's known. */
+  timezone: string | null
+  /** Reminder emails (user level, across workspaces): on/off and local send time "HH:MM". */
+  email_due_today: boolean
+  email_due_tomorrow: boolean
+  email_weekly: boolean
+  email_due_today_at: string
+  email_due_tomorrow_at: string
+  email_weekly_at: string
 }
+
+export type EmailSettings = Pick<
+  Settings,
+  | 'email_due_today'
+  | 'email_due_tomorrow'
+  | 'email_weekly'
+  | 'email_due_today_at'
+  | 'email_due_tomorrow_at'
+  | 'email_weekly_at'
+>
 
 /** A note (NOTES.md). Markdown body, manual order. */
 export type Note = {

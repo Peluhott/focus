@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   CheckIcon,
   DownloadSimpleIcon,
@@ -15,7 +15,14 @@ import InlineInput from '../components/InlineInput'
 import SortableList from '../components/SortableList'
 import { useLogout, useMe, useUpdateAccount, type AccountPatch, type User } from '../lib/auth'
 import { errorMessage } from '../lib/optimistic'
-import { aiLimitMessage, useSetAiEnabled, useSetTimerMinutes, useSettings } from '../lib/settings'
+import {
+  aiLimitMessage,
+  useSetAiEnabled,
+  useSetEmailSettings,
+  useSetTimerMinutes,
+  useSettings,
+} from '../lib/settings'
+import type { EmailSettings } from '../lib/types'
 import { useToast } from '../lib/toast'
 import { useWorkspace } from '../lib/workspace'
 import {
@@ -26,7 +33,7 @@ import {
   useWorkspaces,
 } from '../lib/workspaces'
 
-/** Settings (SETTINGS.md): Account, Workspaces, AI alignment check, Timer, API keys, Data. */
+/** Settings (SETTINGS.md): Account, Workspaces, AI alignment check, Timer, Emails, API keys, Data. */
 export default function Settings() {
   const { data: user } = useMe()
   return (
@@ -37,6 +44,7 @@ export default function Settings() {
         <WorkspacesSection />
         <AiSection />
         <TimerSection />
+        {user && <EmailSection email={user.email} />}
         <ApiKeys />
         <section>
           <h3>Data</h3>
@@ -419,6 +427,94 @@ function TimerSection() {
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         />
       </div>
+    </section>
+  )
+}
+
+const EMAILS: {
+  on: 'email_due_today' | 'email_due_tomorrow' | 'email_weekly'
+  at: 'email_due_today_at' | 'email_due_tomorrow_at' | 'email_weekly_at'
+  label: string
+  when: string
+}[] = [
+  { on: 'email_due_today', at: 'email_due_today_at', label: 'Due today', when: 'On days with a hard deadline, at' },
+  { on: 'email_due_tomorrow', at: 'email_due_tomorrow_at', label: 'Due tomorrow', when: 'The day before anything dated, at' },
+  { on: 'email_weekly', at: 'email_weekly_at', label: 'Weekly review', when: 'Sundays at' },
+]
+
+/**
+ * Settings → Emails (emails handoff "Settings"): each reminder on or off,
+ * and its send time in the user's timezone. User level: one set of emails
+ * covers every workspace. The reminder emails' "Email settings" link lands
+ * here (#email).
+ */
+function EmailSection({ email }: { email: string }) {
+  const { data: settings } = useSettings()
+  const save = useSetEmailSettings()
+  const location = useLocation()
+  const [drafts, setDrafts] = useState<Partial<Record<keyof EmailSettings, string>>>({})
+  const available = !!settings?.email_available
+  const disabled = !settings || !available
+
+  useEffect(() => {
+    if (location.hash !== '#email') return
+    document.getElementById('email')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [location.hash])
+
+  function commitTime(key: (typeof EMAILS)[number]['at']) {
+    const draft = drafts[key]
+    if (draft === undefined) return
+    setDrafts((d) => {
+      const next = { ...d }
+      delete next[key]
+      return next
+    })
+    // A cleared or half-typed time reverts.
+    if (!/^\d{2}:\d{2}$/.test(draft) || draft === settings?.[key]) return
+    save.mutate({ [key]: draft })
+  }
+
+  return (
+    <section id="email">
+      <h3>Emails</h3>
+      <p className="settings-copy">
+        Reminders sent to {email}. One set covers every workspace, and the times follow your timezone
+        {settings?.timezone ? ` (${settings.timezone.replace(/_/g, ' ')})` : ''}.
+      </p>
+      <div className="email-prefs">
+        {EMAILS.map((e) => (
+          <div key={e.on} className="email-pref">
+            <label className="email-pref-toggle">
+              <input
+                type="checkbox"
+                checked={!!settings?.[e.on]}
+                disabled={disabled}
+                onChange={(ev) => save.mutate({ [e.on]: ev.target.checked })}
+              />
+              {e.label}
+            </label>
+            <span className="email-pref-when">
+              <label htmlFor={`email-at-${e.on}`}>{e.when}</label>
+              <input
+                id={`email-at-${e.on}`}
+                className="input email-pref-time"
+                type="time"
+                step={60}
+                disabled={disabled || !settings?.[e.on]}
+                value={drafts[e.at] ?? settings?.[e.at] ?? ''}
+                onChange={(ev) => setDrafts((d) => ({ ...d, [e.at]: ev.target.value }))}
+                onBlur={() => commitTime(e.at)}
+                onKeyDown={(ev) => ev.key === 'Enter' && ev.currentTarget.blur()}
+              />
+            </span>
+          </div>
+        ))}
+      </div>
+      {settings && !available && (
+        <p className="muted" style={{ fontSize: 13, marginTop: 'var(--space-2)' }}>
+          Email isn’t set up on the server yet. Set the AWS_* and MAIL_* variables, then restart the API and worker.
+        </p>
+      )}
     </section>
   )
 }

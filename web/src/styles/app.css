@@ -107,6 +107,17 @@ a:hover { color: var(--color-accent-800); }
   display: flex; align-items: center; justify-content: center;
   padding: 64px var(--gutter); background: var(--color-bg);
 }
+/* Email link landing pages (one-tap actions, unsubscribe) */
+.email-landing {
+  min-height: 100vh; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  padding: 48px var(--gutter); background: var(--color-bg);
+}
+.email-landing-card { display: grid; gap: 14px; width: 100%; max-width: 520px; }
+.email-landing-mark { margin: 0 0 8px; font-family: var(--font-heading); font-weight: 600; font-size: 22px; color: var(--color-text); }
+.email-landing-head { margin: 0; font-family: var(--font-heading); font-size: 28px; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
+.email-landing-sub { margin: 0; font-size: 16px; color: var(--color-neutral-800); }
+.email-landing-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 10px; }
+.email-landing-actions .btn { min-height: 44px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px; }
 .login-words { position: absolute; inset: 0; pointer-events: none; user-select: none; white-space: nowrap; }
 .login-word { position: absolute; }
 .login-center {
@@ -956,6 +967,13 @@ a:hover { color: var(--color-accent-800); }
 /* — settings (SETTINGS.md, WORK-MODE.md) — */
 .settings { display: grid; gap: var(--space-8); max-width: 720px; margin-top: var(--space-6); }
 .settings-copy { max-width: 58ch; color: var(--color-neutral-800); }
+/* Settings → Emails */
+.email-prefs { display: grid; gap: var(--space-2); max-width: 560px; }
+.email-pref { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 44px; }
+.email-pref-toggle { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 160px; font-size: 16px; }
+.email-pref-when { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--color-neutral-800); }
+.email-pref-when label { margin: 0; }
+.email-pref-time { width: 130px; padding: 6px 10px; }
 .settings-form { display: grid; gap: var(--space-3); max-width: 520px; }
 .settings-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); }
 .settings-help { margin: 0; font-size: 13px; color: var(--color-neutral-700); }

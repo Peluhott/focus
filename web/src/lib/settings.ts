@@ -1,9 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { get, patch } from './api'
 import { meKey, type User } from './auth'
 import { useOptimisticMutation } from './optimistic'
 import { todosKey } from './todos'
-import type { Settings } from './types'
+import type { EmailSettings, Settings } from './types'
 
 /** Per workspace (each workspace has its own client), so ai_enabled is this workspace's. */
 export const settingsKey = ['settings'] as const
@@ -49,6 +50,45 @@ export function useSetTimerMinutes() {
       qc.setQueryData<User | null>(meKey, (u) => (u ? { ...u, timer_minutes: minutes } : u))
     },
   })
+}
+
+/** Settings → Emails: any of the reminder emails' on/off and send times (user level). */
+export function useSetEmailSettings() {
+  return useOptimisticMutation<Settings, Partial<EmailSettings>, Settings>({
+    scope: 'settings',
+    queryKey: () => settingsKey,
+    mutationFn: (changes) => patch<Settings>('/settings', changes),
+    apply: (old, changes) => ({ ...old, ...changes }),
+    settle: (_old, saved) => saved,
+  })
+}
+
+/** The browser's timezone, e.g. "America/New_York" (null if it can't tell). */
+export function browserTimezone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Keep the saved timezone in step with this browser's, so reminder emails
+ * go out at the right local time (they wait until one is saved).
+ */
+export function useSyncTimezone() {
+  const qc = useQueryClient()
+  const { data } = useSettings()
+  const loaded = data !== undefined
+  const saved = data?.timezone
+  useEffect(() => {
+    if (!loaded) return
+    const zone = browserTimezone()
+    if (!zone || zone === saved) return
+    patch<Settings>('/settings', { timezone: zone })
+      .then(() => qc.setQueryData<Settings>(settingsKey, (old) => (old ? { ...old, timezone: zone } : old)))
+      .catch(() => {})
+  }, [loaded, saved, qc])
 }
 
 /**

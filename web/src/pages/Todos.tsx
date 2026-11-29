@@ -80,6 +80,8 @@ export default function Todos() {
     sessionStorage.setItem(TRAY_KEY, open ? '1' : '0')
     setTrayOpen(open)
   }
+  // Catch up row whose date picker an email link asked to open.
+  const [trayPick, setTrayPick] = useState<{ id: number } | null>(null)
   const [somedayOpen, setSomedayOpen] = useState(false)
   // Catch up's "Someday" link shows the section even while it's empty.
   const [somedayForced, setSomedayForced] = useState(false)
@@ -101,9 +103,12 @@ export default function Todos() {
     !!todos,
     (id) => setExpanded((s) => ({ ...s, [id]: true })),
     () => addRef.current?.focus(),
-    // A to-do waiting in Catch up: open the tray so the row can be shown.
-    (id) => {
-      if (catchUp.some((t) => t.id === id)) setTray(true)
+    // A to-do waiting in Catch up: open the tray so the row can be shown
+    // (and, from an email's "Move to later", its date picker).
+    (id, pick) => {
+      if (!catchUp.some((t) => t.id === id)) return
+      setTray(true)
+      if (pick) setTrayPick({ id })
     }
   )
   // Open "Help me start" cards (closing one discards it).
@@ -218,6 +223,7 @@ export default function Todos() {
           open={trayOpen}
           onToggle={() => setTray(!trayOpen)}
           onOpenSomeday={openSomeday}
+          pick={trayPick}
         />
       )}
       <Someday
@@ -274,19 +280,25 @@ const MAX_CHIPS = 3
 /**
  * Coming from the Calendar or search: once the list has loaded, scroll to
  * the to-do it opened and flash that row (search also expands it). Search's
- * "New to-do" focuses the add field.
+ * "New to-do" focuses the add field. A reminder email's link does the same
+ * from the URL (?focus=<id>, with &pick=1 for "Pick a new date" / "Move to
+ * later": the row opens on its date picker).
  */
 function useFocusTarget(
   loaded: boolean,
   expand: (id: number) => void,
   focusAdd: () => void,
-  reveal: (id: number) => void
+  reveal: (id: number, pick: boolean) => void
 ) {
   const location = useLocation()
   const navigate = useNavigate()
   const state = location.state as { focusTodo?: number; expand?: boolean; focusAdd?: boolean } | null
-  const target = state?.focusTodo
-  const wantsExpand = !!state?.expand
+  const query = new URLSearchParams(location.search)
+  const linked = Number(query.get('focus')) || undefined
+  const target = state?.focusTodo ?? linked
+  const wantsPick = linked !== undefined && query.get('pick') === '1'
+  // The row panel opens on the date picker, so an email link expands it too.
+  const wantsExpand = !!state?.expand || linked !== undefined
   const wantsAdd = !!state?.focusAdd
   useEffect(() => {
     if (!wantsAdd) return
@@ -296,7 +308,7 @@ function useFocusTarget(
   useEffect(() => {
     if (!loaded || target === undefined) return
     if (wantsExpand) expand(target)
-    reveal(target)
+    reveal(target, wantsPick)
     // The row may only appear on the next render (Catch up opening).
     let tries = 0
     const show = () => {
@@ -310,7 +322,7 @@ function useFocusTarget(
       window.setTimeout(() => el.classList.remove('is-target'), 2000)
     }
     show()
-    // Clear the state so a refresh or Back doesn't scroll again.
+    // Clear the state (and an email link's query) so a refresh or Back doesn't scroll again.
     navigate('.', { replace: true, state: null })
   }, [loaded, target, navigate])
 }
