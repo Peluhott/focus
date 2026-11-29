@@ -72,4 +72,16 @@ export default await Env.create(new URL('../', import.meta.url), {
   CLOUDINARY_API_SECRET: Env.schema.string.optional(),
   /** Per-file limit in MB; keep at or below the Cloudinary plan's limit. */
   MAX_UPLOAD_MB: Env.schema.number.optional(),
+
+  /**
+   * Reminder emails through Amazon SES (services/email). Off unless the AWS
+   * keys, region, MAIL_FROM and MAIL_POSTAL_ADDRESS (the footer address) are
+   * all set. APP_URL is the web origin every email link opens.
+   */
+  AWS_ACCESS_KEY_ID: Env.schema.string.optional(),
+  AWS_SECRET_ACCESS_KEY: Env.schema.string.optional(),
+  AWS_REGION: Env.schema.string.optional(),
+  MAIL_FROM: Env.schema.string.optional(),
+  MAIL_POSTAL_ADDRESS: Env.schema.string.optional(),
+  APP_URL: Env.schema.string.optional({ format: 'url', tld: false }),
 })

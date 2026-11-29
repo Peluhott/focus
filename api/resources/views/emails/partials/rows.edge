@@ -1,0 +1,25 @@
+{{-- Task rows (handoff "Task row"); props: rows --}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+@each((row, index) in rows)
+<tr><td style="padding:14px 0;{{ index < rows.length - 1 ? 'border-bottom:1px solid #d7d3d3;' : '' }}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td width="20" valign="top" style="width:20px;font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:17px;line-height:25px;mso-line-height-rule:exactly;color:#201e1d;">
+@!component('emails/partials/marker', { marker: row.marker })
+</td>
+<td valign="top" class="stack ink" style="font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:17px;line-height:25px;mso-line-height-rule:exactly;color:#201e1d;{{ row.bold ? 'font-weight:700;' : '' }}{{ row.italic ? 'font-style:italic;' : '' }}">{{ row.title }}
+@!component('emails/partials/workspace', { name: row.workspace })
+</td>
+@if(row.tag)
+<td valign="top" align="right" class="stack tagcell" style="padding-left:12px;font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:14px;line-height:20px;mso-line-height-rule:exactly;color:#201e1d;"><span style="font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:13px;line-height:19px;mso-line-height-rule:exactly;{{ row.tag.multi ? 'background:#d3efd9;color:#1f5131;' : 'background:#cbeeff;color:#006786;' }}padding:3px 8px;border-radius:2px;white-space:nowrap;">{{ row.tag.text }}</span></td>
+@elseif(row.right)
+<td valign="top" align="right" class="stack tagcell" style="padding-left:12px;font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:14px;line-height:20px;mso-line-height-rule:exactly;color:#201e1d;white-space:nowrap;"><span style="{{ row.right.amber ? 'color:#7a5418;' : '' }}{{ row.right.italic ? 'font-style:italic;' : '' }}">{{ row.right.text }}</span></td>
+@end
+</tr></table>
+@if(row.actions.length)
+<div style="padding-left:20px;">
+@!component('emails/partials/actions', { actions: row.actions })
+</div>
+@end
+</td></tr>
+@end
+</table>

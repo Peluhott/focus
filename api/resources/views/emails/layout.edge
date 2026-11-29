@@ -1,0 +1,55 @@
+{{--
+  Shared shell for the reminder emails (docs/design_handoff_focus_emails).
+  Props: email (subject, preheader, meta, cadence, button, settingsUrl,
+  unsubscribeUrl, postalAddress). Copied from the handoff HTML: tables,
+  inline styles, Outlook conditionals, dark-mode block, hidden preheader.
+--}}
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{{ email.subject }}</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+body{margin:0;padding:0;width:100%!important;-webkit-text-size-adjust:100%;}
+a{color:#006786;}
+@media (max-width:620px){
+.wrap{width:100%!important;}
+.outer{padding:0!important;}
+.px{padding-left:20px!important;padding-right:20px!important;}
+.stack{display:block!important;width:auto!important;text-align:left!important;}
+.tagcell{padding:6px 0 0 0!important;}
+.h1{font-size:24px!important;line-height:30px!important;}
+}
+@media (prefers-color-scheme:dark){
+.body-bg{background:#1c1b1a!important;}
+.card{background:#262423!important;}
+.ink{color:#efecea!important;}
+.mute{color:#b5b0ae!important;}
+}
+</style>
+</head>
+<body class="body-bg" style="margin:0;padding:0;background:#eae9e9;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f3f2f2;opacity:0;">{{ email.preheader }}&#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; &#8199;&#65279;&#847; </div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="body-bg" style="background:#eae9e9;">
+<tr><td align="center" class="outer" style="padding:24px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="wrap card" style="width:600px;max-width:600px;background:#f3f2f2;">
+<tr><td class="px" style="padding:32px 40px 28px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td class="ink" style="font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:22px;line-height:32px;mso-line-height-rule:exactly;color:#201e1d;font-weight:700;">Focus</td>
+<td align="right" class="mute" style="font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:14px;line-height:20px;mso-line-height-rule:exactly;color:#605d5d;">{{ email.meta }}</td></tr></table></td></tr>
+{{{ await $slots.main() }}}
+<tr><td class="px" style="padding:0 40px 28px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#0088b0" style="background:#0088b0;border-radius:2px;">
+<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{ email.button.url }}" style="height:46px;v-text-anchor:middle;width:260px;" arcsize="4%" stroke="f" fillcolor="#0088b0"><center style="color:#ffffff;font-family:Georgia,serif;font-size:16px;font-weight:bold;">{{ email.button.text }}</center></v:roundrect><![endif]-->
+<!--[if !mso]><!--><a href="{{ email.button.url }}" style="font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:16px;line-height:23px;mso-line-height-rule:exactly;color:#ffffff;font-weight:700;text-decoration:none;display:block;padding:12px 22px;">{{ email.button.text }}</a><!--<![endif]-->
+</td></tr></table></td></tr>
+<tr><td class="px" style="padding:8px 40px 32px;"><div class="mute" style="font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:13px;line-height:19px;mso-line-height-rule:exactly;color:#605d5d;">{{ email.cadence }} Links in this email act on your account for 7 days.<br><a href="{{ email.settingsUrl }}" style="color:#006786;">Email settings</a> &middot; <a href="{{ email.unsubscribeUrl }}" style="color:#006786;">Unsubscribe</a><br>Focus &middot; {{ email.postalAddress }}</div></td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+</body>
+</html>

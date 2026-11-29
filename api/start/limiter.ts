@@ -31,6 +31,13 @@ export const signupThrottle = limiter.define('signup', (ctx) => {
 })
 
 /**
+ * Email links (no login, the token is the permission): 30 a minute per IP.
+ */
+export const emailLinkThrottle = limiter.define('email_link', (ctx) => {
+  return limiter.allowRequests(30).every('1 minute').usingKey(`email_link_${ctx.request.ip()}`)
+})
+
+/**
  * API keys: 120 requests per minute per key (spec). The web app's session
  * isn't limited. Runs after `auth`.
  */

@@ -1,0 +1,34 @@
+Your weekly review
+{{{ email.meta }}}
+
+@if(email.decide.length)
+DECIDE ON THESE
+These soft targets passed this week. Tap one choice for each.
+
+@each(row in email.decide)
+● {{{ row.title }}}, {{{ row.right.text }}}{{{ row.workspace ? ' (' + row.workspace + ')' : '' }}}
+@!component('emails/partials/actions.txt', { actions: row.actions })
+
+@end
+@end
+@if(email.deadlines.length)
+DEADLINES NEXT WEEK
+@each(row in email.deadlines)
+■ {{{ row.title }}}, {{{ row.right.text }}}{{{ row.workspace ? ' (' + row.workspace + ')' : '' }}}
+@end
+
+@end
+@if(email.goals.length)
+YOUR GOALS
+@each(goal in email.goals)
+{{{ goal.title }}}{{{ goal.total ? ': ' + goal.done + ' of ' + goal.total : '' }}}
+@end
+
+@end
+@if(email.doneLine)
+{{{ email.doneLine }}} See the list: {{{ email.doneUrl }}}
+
+@end
+{{{ email.button.text }}}: {{{ email.button.url }}}
+
+@include('emails/footer.txt')

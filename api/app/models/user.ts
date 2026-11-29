@@ -39,6 +39,29 @@ export default class User extends compose(AppBaseModel, AuthFinder) {
   @column()
   declare timerMinutes: number
 
+  /** IANA timezone the web app reports; reminder emails wait until it's known. */
+  @column()
+  declare timezone: string | null
+
+  /** Reminder emails (services/email): each on/off, and its local send time "HH:MM". */
+  @column()
+  declare emailDueToday: boolean
+
+  @column()
+  declare emailDueTomorrow: boolean
+
+  @column()
+  declare emailWeekly: boolean
+
+  @column()
+  declare emailDueTodayAt: string
+
+  @column()
+  declare emailDueTomorrowAt: string
+
+  @column()
+  declare emailWeeklyAt: string
+
   /** Workspace the web app opens in next time (null: the first one). */
   @column()
   declare lastWorkspaceId: number | null

@@ -5,6 +5,7 @@ import AppError from '#exceptions/app_error'
 import type User from '#models/user'
 import Workspace from '#models/workspace'
 import { storageConfigured } from '#config/storage'
+import { mailConfigured } from '#services/email/config'
 import { aiLimit, nextMonthStartUtc } from '#services/alignment/guard'
 import { aiConfigured, queueRecheckNow } from '#services/alignment/triggers'
 import { activeGoalCount } from '#services/goal_limit'
@@ -22,7 +23,9 @@ import { updateSettingsValidator } from '#validators/settings'
  * storage_enabled says whether uploads (files, feedback screenshots) work.
  * ai_limit says which monthly spend cap has paused AI for this user ('user'
  * for their own allowance, 'global' for everyone's), with ai_limit_resets_at
- * when it lifts; both null while AI can run.
+ * when it lifts; both null while AI can run. timezone and email_* are the
+ * user's reminder emails (shared by every workspace); email_available says
+ * whether the server can send them (SES configured).
  */
 const view = async (user: User, workspace: Workspace) => {
   const limit = aiConfigured() ? await aiLimit(user.id) : null
@@ -38,6 +41,15 @@ const view = async (user: User, workspace: Workspace) => {
     storage_enabled: storageConfigured(),
     ai_limit: limit,
     ai_limit_resets_at: limit ? nextMonthStartUtc().toISOString() : null,
+    // Reminder emails (the user's, across workspaces).
+    email_available: mailConfigured(),
+    timezone: user.timezone,
+    email_due_today: user.emailDueToday,
+    email_due_tomorrow: user.emailDueTomorrow,
+    email_weekly: user.emailWeekly,
+    email_due_today_at: user.emailDueTodayAt,
+    email_due_tomorrow_at: user.emailDueTomorrowAt,
+    email_weekly_at: user.emailWeeklyAt,
   }
 }
 
@@ -91,6 +103,15 @@ export default class SettingsController {
       workspace.focusLimit = limit
     }
     if (input.timer_minutes !== undefined) user.timerMinutes = input.timer_minutes
+    if (input.timezone !== undefined) user.timezone = input.timezone
+    if (input.email_due_today !== undefined) user.emailDueToday = input.email_due_today
+    if (input.email_due_tomorrow !== undefined) user.emailDueTomorrow = input.email_due_tomorrow
+    if (input.email_weekly !== undefined) user.emailWeekly = input.email_weekly
+    if (input.email_due_today_at !== undefined) user.emailDueTodayAt = input.email_due_today_at
+    if (input.email_due_tomorrow_at !== undefined) {
+      user.emailDueTomorrowAt = input.email_due_tomorrow_at
+    }
+    if (input.email_weekly_at !== undefined) user.emailWeeklyAt = input.email_weekly_at
     if (input.last_workspace_id !== undefined) {
       const own = await Workspace.query()
         .where('user_id', user.id)

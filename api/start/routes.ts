@@ -12,7 +12,13 @@
 
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
-import { apiThrottle, loginAccountThrottle, loginThrottle, signupThrottle } from '#start/limiter'
+import {
+  apiThrottle,
+  emailLinkThrottle,
+  loginAccountThrottle,
+  loginThrottle,
+  signupThrottle,
+} from '#start/limiter'
 
 const AuthController = () => import('#controllers/auth_controller')
 const SettingsController = () => import('#controllers/settings_controller')
@@ -35,6 +41,7 @@ const ExportController = () => import('#controllers/export_controller')
 const WorkspacesController = () => import('#controllers/workspaces_controller')
 const SearchController = () => import('#controllers/search_controller')
 const FeedbackController = () => import('#controllers/feedback_controller')
+const EmailActionsController = () => import('#controllers/email_actions_controller')
 
 router
   .group(() => {
@@ -44,6 +51,15 @@ router
     router.post('auth/signup', [AuthController, 'signup']).use(signupThrottle)
     router.post('auth/logout', [AuthController, 'logout']).use(middleware.auth())
     router.get('auth/me', [AuthController, 'me']).use(middleware.auth())
+
+    /** Reminder email links: no login, the signed token in the URL is the permission. */
+    router
+      .group(() => {
+        router.post('email-actions/undo/:token', [EmailActionsController, 'undo'])
+        router.post('email-actions/:token', [EmailActionsController, 'perform'])
+        router.post('unsubscribe/:token', [EmailActionsController, 'unsubscribe'])
+      })
+      .use(emailLinkThrottle)
 
     /** Session only: API keys can't change settings or manage keys. */
     router

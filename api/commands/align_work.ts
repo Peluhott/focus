@@ -13,17 +13,19 @@ import type { FileDeleteJob } from '#services/alignment/queue'
 export default class AlignWork extends BaseCommand {
   static commandName = 'align:work'
   static description =
-    'Run the background worker: AI alignment checks, goal suggestions, to-do hints, and Cloudinary file deletions'
+    'Run the background worker: AI alignment checks, goal suggestions, to-do hints, Cloudinary file deletions and reminder emails'
   static options: CommandOptions = { startApp: true, staysAlive: true }
 
   async run() {
     const { aiConfigured } = await import('#services/alignment/triggers')
     const { storageConfigured } = await import('#config/storage')
+    const { mailConfigured } = await import('#services/email/config')
     const ai = aiConfigured()
     const storage = storageConfigured()
-    if (!ai && !storage) {
+    const email = mailConfigured()
+    if (!ai && !storage && !email) {
       this.logger.info(
-        'AI check and file storage are both off (set AI_ENABLED=true and GEMINI_API_KEY, or the CLOUDINARY_* vars). Worker not started.'
+        'AI check, file storage and email are all off (set AI_ENABLED=true and GEMINI_API_KEY, the CLOUDINARY_* vars, or the AWS_* and MAIL_* vars). Worker not started.'
       )
       await this.terminate()
       return
@@ -163,7 +165,29 @@ export default class AlignWork extends BaseCommand {
       logger.info('File deletion worker running')
     }
 
+    let emailTimer: NodeJS.Timeout | undefined
+    if (email) {
+      const { sendDueEmails, TICK_MS } = await import('#services/email/scheduler')
+      // One pass at a time; a slow pass just delays the next one.
+      let running = false
+      const tick = async () => {
+        if (running) return
+        running = true
+        try {
+          await sendDueEmails()
+        } catch (err) {
+          logger.error({ err }, 'reminder email pass failed')
+        } finally {
+          running = false
+        }
+      }
+      emailTimer = setInterval(tick, TICK_MS)
+      void tick()
+      logger.info('Reminder email worker running')
+    }
+
     const stop = async () => {
+      if (emailTimer) clearInterval(emailTimer)
       await boss.stop({ graceful: true, timeout: 10_000 })
       await this.terminate()
     }

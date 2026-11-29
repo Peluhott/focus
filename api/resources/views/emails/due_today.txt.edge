@@ -1,0 +1,23 @@
+{{{ email.title }}}
+{{{ email.meta }}}
+
+@each(row in email.hard)
+■ {{{ row.title }}}{{{ row.workspace ? ' (' + row.workspace + ')' : '' }}}
+@!component('emails/partials/actions.txt', { actions: row.actions })
+
+@end
+@each(item in email.carried)
+■ {{{ item.title }}}, {{{ item.due }}} · carried over{{{ item.workspace ? ' (' + item.workspace + ')' : '' }}}
+@!component('emails/partials/actions.txt', { actions: item.actions })
+
+@end
+@if(email.soft.length)
+Also planned for today:
+@each(item in email.soft)
+○ {{{ item.title }}}
+@end
+
+@end
+{{{ email.button.text }}}: {{{ email.button.url }}}
+
+@include('emails/footer.txt')

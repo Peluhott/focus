@@ -29,6 +29,7 @@ export default defineConfig({
     () => import('@adonisjs/core/commands'),
     () => import('@adonisjs/lucid/commands'),
     () => import('@adonisjs/session/commands'),
+    () => import('@adonisjs/mail/commands'),
   ],
 
   /*
@@ -54,6 +55,8 @@ export default defineConfig({
     () => import('@adonisjs/auth/auth_provider'),
     () => import('@adonisjs/shield/shield_provider'),
     () => import('@adonisjs/limiter/limiter_provider'),
+    () => import('@adonisjs/core/providers/edge_provider'),
+    () => import('@adonisjs/mail/mail_provider'),
   ],
 
   /*
@@ -69,6 +72,16 @@ export default defineConfig({
     () => import('#start/kernel'),
     { file: () => import('#start/seed_account'), environment: ['web'] },
   ],
+
+  /*
+  |--------------------------------------------------------------------------
+  | Meta files
+  |--------------------------------------------------------------------------
+  |
+  | Files copied into the production build: the reminder email templates.
+  |
+  */
+  metaFiles: [{ pattern: 'resources/views/**/*.edge', reloadServer: false }],
 
   /*
   |--------------------------------------------------------------------------

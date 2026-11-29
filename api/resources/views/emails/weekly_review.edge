@@ -1,0 +1,40 @@
+{{-- Weekly review (Sunday evening); props: email (WeeklyEmail) --}}
+@component('emails/layout', { email })
+@if(email.decide.length)
+<tr><td class="px" style="padding:0 40px 28px;">
+@!component('emails/partials/heading', { text: 'Decide on these', sub: 'These soft targets passed this week. Tap one choice for each.' })
+@!component('emails/partials/rows', { rows: email.decide })
+</td></tr>
+@end
+@if(email.deadlines.length)
+<tr><td class="px" style="padding:0 40px 28px;">
+@!component('emails/partials/heading', { text: 'Deadlines next week', sub: null })
+@!component('emails/partials/rows', { rows: email.deadlines })
+</td></tr>
+@end
+@if(email.goals.length || email.doneLine)
+<tr><td class="px" style="padding:0 40px 28px;">
+@if(email.goals.length)
+@!component('emails/partials/heading', { text: 'Your goals', sub: null })
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
+@each(goal in email.goals)
+<tr><td style="padding:0 0 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="ink" style="font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:16px;line-height:23px;mso-line-height-rule:exactly;color:#201e1d;">{{ goal.title }}
+@!component('emails/partials/workspace', { name: goal.workspace })
+</td><td align="right" valign="top" class="mute" style="font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:14px;line-height:20px;mso-line-height-rule:exactly;color:#605d5d;white-space:nowrap;padding-left:12px;">{{ goal.total ? goal.done + ' of ' + goal.total : '' }}</td></tr></table>
+@if(goal.total)
+<div style="height:6px;line-height:6px;font-size:0;">&nbsp;</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+@each((cell, index) in goal.cells)
+<td height="5" style="height:5px;font-size:0;line-height:0;background:{{ cell ? '#0088b0' : '#d7d3d3' }};{{ index < goal.cells.length - 1 ? 'border-right:3px solid #f3f2f2;' : '' }}">&nbsp;</td>
+@end
+</tr></table>
+@end
+</td></tr>
+@end
+</table>
+@end
+@if(email.doneLine)
+<div class="mute" style="font-family:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;font-size:15px;line-height:22px;mso-line-height-rule:exactly;color:#444141;">{{ email.doneLine }} <a href="{{ email.doneUrl }}" style="color:#006786;">See the list</a></div>
+@end
+</td></tr>
+@end
+@end

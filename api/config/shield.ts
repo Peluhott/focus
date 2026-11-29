@@ -22,7 +22,11 @@ const shieldConfig = defineConfig({
      * API keys send a Bearer header, which a browser never adds by itself,
      * so those requests can't be forged and skip the cookie CSRF check.
      */
-    exceptRoutes: (ctx) => ctx.request.header('authorization')?.startsWith('Bearer ') ?? false,
+    exceptRoutes: (ctx) =>
+      (ctx.request.header('authorization')?.startsWith('Bearer ') ?? false) ||
+      // Email links carry their own signed token (and mail apps' one-click
+      // unsubscribe can't send a CSRF header).
+      /^\/api\/v1\/(email-actions|unsubscribe)\//.test(ctx.request.url()),
     /**
      * Sets an XSRF-TOKEN cookie the SPA echoes back in the X-XSRF-TOKEN header.
      */

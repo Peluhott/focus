@@ -1,0 +1,13 @@
+{{{ email.title }}}
+{{{ email.meta }}}
+
+@each(row in email.rows)
+{{{ row.marker === 'hard' ? '■' : '○' }}} {{{ row.title }}}{{{ row.workspace ? ' (' + row.workspace + ')' : '' }}}
+@!component('emails/partials/actions.txt', { actions: row.actions })
+
+@end
+■ Hard deadline   ○ Soft target
+
+{{{ email.button.text }}}: {{{ email.button.url }}}
+
+@include('emails/footer.txt')
