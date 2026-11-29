@@ -2,7 +2,7 @@ import { DateTime } from 'luxon'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
 import type { NormalizeConstructor } from '@adonisjs/core/types/helpers'
-import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
+import { BaseModel, column, computed, hasMany } from '@adonisjs/lucid/orm'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
 import AppBaseModel from '#models/app_base_model'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
@@ -25,8 +25,23 @@ export default class User extends compose(AppBaseModel, AuthFinder) {
   @column()
   declare email: string
 
+  /** Null for accounts made with Google until they set one in Settings. */
   @column({ serializeAs: null })
-  declare password: string
+  declare password: string | null
+
+  /** The linked Google account's id ("sub"), set on the first Google login. */
+  @column({ serializeAs: null })
+  declare googleId: string | null
+
+  @computed({ serializeAs: 'has_password' })
+  get hasPassword() {
+    return !!this.password
+  }
+
+  @computed({ serializeAs: 'google_connected' })
+  get googleConnected() {
+    return !!this.googleId
+  }
 
   @column()
   declare displayName: string | null
@@ -94,6 +109,18 @@ export default class User extends compose(AppBaseModel, AuthFinder) {
       .orderByRaw('lower(email) = ? DESC', [email])
       .first()
     return (row as InstanceType<T> | null) ?? null
+  }
+
+  /**
+   * Google-only accounts have no password: email login fails like a wrong
+   * password (the mixin would throw), after a hash so it takes as long.
+   */
+  async verifyPassword(plainPassword: string) {
+    if (!this.password) {
+      await hash.use('scrypt').make(plainPassword)
+      return false
+    }
+    return hash.use('scrypt').verify(this.password, plainPassword)
   }
 
   /** API keys ("fk_…"), stored hashed in api_keys; abilities are the scopes. */

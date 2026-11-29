@@ -44,11 +44,13 @@ export async function createDefaultWorkspaces(
 
 /**
  * A new account: the user plus its Personal and Work workspaces, in one
- * transaction. Used by sign-up and the boot seed.
+ * transaction. Used by sign-up (email or Google) and the boot seed.
  */
 export async function createAccount(input: {
   email: string
-  password: string
+  /** Null for a Google sign-up. */
+  password: string | null
+  googleId?: string | null
   displayName?: string | null
   focusLimit?: FocusLimit
 }) {
@@ -56,7 +58,9 @@ export async function createAccount(input: {
     const user = await User.create(
       {
         email: input.email,
-        password: input.password,
+        // Left out when null: the auth mixin hashes any password that's set.
+        ...(input.password !== null ? { password: input.password } : {}),
+        googleId: input.googleId ?? null,
         displayName: input.displayName ?? null,
         focusLimit: input.focusLimit ?? 3,
         timerMinutes: 25,

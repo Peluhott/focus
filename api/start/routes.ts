@@ -17,10 +17,12 @@ import {
   emailLinkThrottle,
   loginAccountThrottle,
   loginThrottle,
+  oauthThrottle,
   signupThrottle,
 } from '#start/limiter'
 
 const AuthController = () => import('#controllers/auth_controller')
+const GoogleAuthController = () => import('#controllers/google_auth_controller')
 const SettingsController = () => import('#controllers/settings_controller')
 const TodosController = () => import('#controllers/todos_controller')
 const GoalsController = () => import('#controllers/goals_controller')
@@ -51,6 +53,9 @@ router
     router.post('auth/signup', [AuthController, 'signup']).use(signupThrottle)
     router.post('auth/logout', [AuthController, 'logout']).use(middleware.auth())
     router.get('auth/me', [AuthController, 'me']).use(middleware.auth())
+    /** Sign in with Google: full-page navigations, not fetches. */
+    router.get('auth/google/redirect', [GoogleAuthController, 'redirect']).use(oauthThrottle)
+    router.get('auth/google/callback', [GoogleAuthController, 'callback']).use(oauthThrottle)
 
     /** Reminder email links: no login, the signed token in the URL is the permission. */
     router

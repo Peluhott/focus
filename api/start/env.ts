@@ -84,4 +84,12 @@ export default await Env.create(new URL('../', import.meta.url), {
   MAIL_FROM: Env.schema.string.optional(),
   MAIL_POSTAL_ADDRESS: Env.schema.string.optional(),
   APP_URL: Env.schema.string.optional({ format: 'url', tld: false }),
+
+  /**
+   * Sign in with Google (config/ally.ts). Off unless both are set. Google
+   * redirects to APP_URL + /api/v1/auth/google/callback, so APP_URL must be
+   * the web origin and that URL a redirect URI on the OAuth client.
+   */
+  GOOGLE_CLIENT_ID: Env.schema.string.optional(),
+  GOOGLE_CLIENT_SECRET: Env.schema.string.optional(),
 })

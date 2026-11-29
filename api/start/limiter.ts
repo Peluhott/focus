@@ -31,6 +31,13 @@ export const signupThrottle = limiter.define('signup', (ctx) => {
 })
 
 /**
+ * Sign in with Google (redirect and callback): 20 a minute per IP.
+ */
+export const oauthThrottle = limiter.define('oauth', (ctx) => {
+  return limiter.allowRequests(20).every('1 minute').usingKey(`oauth_${ctx.request.ip()}`)
+})
+
+/**
  * Email links (no login, the token is the permission): 30 a minute per IP.
  */
 export const emailLinkThrottle = limiter.define('email_link', (ctx) => {
