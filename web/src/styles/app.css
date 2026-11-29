@@ -1022,6 +1022,17 @@ a:hover { color: var(--color-accent-800); }
 .auth-error { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: 14px; color: var(--color-accent-2-800); }
 .auth-error svg { flex: none; margin-top: 1px; }
 .auth-submit { min-height: 44px; }
+/* Google's sign-in button rules: white, gray border, the four-color G, "Continue with Google". */
+.auth-google {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px;
+  border: 1px solid #747775; border-radius: var(--radius-md); background: #fff; color: #1f1f1f;
+  font-family: Roboto, system-ui, sans-serif; font-size: 14px; font-weight: 500; text-decoration: none;
+}
+.auth-google:hover { background: #f8f9fa; }
+.auth-google:focus-visible { outline: 2px solid var(--color-accent-700); outline-offset: 2px; }
+.auth-google svg { flex: none; }
+.auth-or { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-size: 13px; color: var(--color-neutral-700); }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--color-neutral-300); }
 .auth-switch { margin: 0; font-size: 14px; color: var(--color-neutral-800); }
 .auth-link {
   padding: 0; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer;

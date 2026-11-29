@@ -79,6 +79,9 @@ function AccountSection({ user }: { user: User }) {
     return () => window.clearTimeout(timer)
   }, [saved])
 
+  // Made with Google: the first password needs no current one, and the
+  // email stays put until there's a password (the API says the same).
+  const hasPassword = user.has_password
   const emailChanged = email.trim().toLowerCase() !== user.email.toLowerCase()
   const nameChanged = name.trim() !== (user.display_name ?? '')
   const dirty = nameChanged || emailChanged || next !== ''
@@ -92,8 +95,10 @@ function AccountSection({ user }: { user: User }) {
   function validate(): string | null {
     if (!name.trim()) return "Display name can't be empty."
     if (!EMAIL.test(email.trim())) return 'Enter a valid email address.'
-    if ((emailChanged || next) && !current) return 'Enter your current password to change your email or password.'
-    if (next && next.length < 8) return 'New password must be at least 8 characters.'
+    if (hasPassword && (emailChanged || next) && !current) {
+      return 'Enter your current password to change your email or password.'
+    }
+    if (next && next.length < 8) return `${hasPassword ? 'New password' : 'Password'} must be at least 8 characters.`
     return null
   }
 
@@ -108,7 +113,7 @@ function AccountSection({ user }: { user: User }) {
     if (nameChanged) body.display_name = name.trim()
     if (emailChanged) body.email = email.trim()
     if (next) body.new_password = next
-    if (emailChanged || next) body.current_password = current
+    if (hasPassword && (emailChanged || next)) body.current_password = current
     update.mutate(body, {
       onSuccess: ({ user: saved }) => {
         setName(saved.display_name ?? '')
@@ -144,36 +149,42 @@ function AccountSection({ user }: { user: User }) {
             type="email"
             autoComplete="email"
             value={email}
+            readOnly={!hasPassword}
             onChange={(e) => edit(setEmail)(e.target.value)}
           />
+          {user.google_connected && <span className="settings-help">Signed in with Google.</span>}
         </div>
         <div className="settings-pair">
+          {hasPassword && (
+            <div className="field">
+              <label htmlFor="acct-current">Current password</label>
+              <input
+                id="acct-current"
+                className="input"
+                type="password"
+                autoComplete="current-password"
+                value={current}
+                onChange={(e) => edit(setCurrent)(e.target.value)}
+              />
+            </div>
+          )}
           <div className="field">
-            <label htmlFor="acct-current">Current password</label>
-            <input
-              id="acct-current"
-              className="input"
-              type="password"
-              autoComplete="current-password"
-              value={current}
-              onChange={(e) => edit(setCurrent)(e.target.value)}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="acct-new">New password</label>
+            <label htmlFor="acct-new">{hasPassword ? 'New password' : 'Set a password'}</label>
             <input
               id="acct-new"
               className="input"
               type="password"
               autoComplete="new-password"
-              placeholder="Leave blank to keep"
+              placeholder={hasPassword ? 'Leave blank to keep' : 'Optional'}
               value={next}
               onChange={(e) => edit(setNext)(e.target.value)}
             />
           </div>
         </div>
         <p className="settings-help">
-          Changing your email or password needs your current password. New passwords are at least 8 characters.
+          {hasPassword
+            ? 'Changing your email or password needs your current password. New passwords are at least 8 characters.'
+            : 'Set a password to also log in with your email, or to change your email. At least 8 characters.'}
         </p>
         {error && (
           <p className="settings-error" role="alert">

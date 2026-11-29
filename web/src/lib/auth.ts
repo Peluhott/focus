@@ -14,6 +14,10 @@ export type User = {
   timer_minutes: number
   /** The workspace the app opens in next time (null: the first). */
   last_workspace_id: number | null
+  /** False for an account made with Google until it sets a password. */
+  has_password: boolean
+  /** Linked to a Google account (Sign in with Google). */
+  google_connected: boolean
 }
 
 type MeResponse = { user: User; workspaces: WorkspaceInfo[] }
