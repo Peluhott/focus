@@ -144,7 +144,8 @@ export default class AlignWork extends BaseCommand {
       for (const { id: workspaceId } of stale) {
         await boss.send(QUEUES.all, { workspaceId }, { singletonKey: String(workspaceId) })
       }
-      if (stale.length) logger.info(`re-checking ${stale.length} workspaces for ${alignmentVersion()}`)
+      if (stale.length)
+        logger.info(`re-checking ${stale.length} workspaces for ${alignmentVersion()}`)
       logger.info(`Alignment worker running on ${aiConfig.model}`)
     }
 

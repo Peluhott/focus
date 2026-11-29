@@ -48,7 +48,9 @@ const short = (date: string) => DateTime.fromISO(date).toFormat('LLL d')
  */
 export default class SearchController {
   async index({ auth, request, workspace }: HttpContext) {
-    const q = String(request.input('q') ?? '').trim().slice(0, 200)
+    const q = String(request.input('q') ?? '')
+      .trim()
+      .slice(0, 200)
     if (!q) return { query: q, groups: [] }
 
     const token =
@@ -115,7 +117,8 @@ export default class SearchController {
         label: 'Goals',
         items: rows.map((r) => {
           const titleHit = r.title.toLowerCase().includes(q.toLowerCase())
-          const status = r.status === 'active' ? null : r.status === 'archived' ? 'Archived' : 'Completed'
+          const status =
+            r.status === 'active' ? null : r.status === 'archived' ? 'Archived' : 'Completed'
           const detail = titleHit || !r.sub_goal ? null : `Sub-goal: ${r.sub_goal}`
           return {
             type: 'goal',
@@ -258,7 +261,13 @@ export default class SearchController {
           .whereILike('tasks.title', pattern)
           .orderBy('tasks.due_date')
           .limit(PER_GROUP)
-          .select('tasks.id', 'tasks.title', 'tasks.due_date', 'tasks.project_id', 'projects.title as project'),
+          .select(
+            'tasks.id',
+            'tasks.title',
+            'tasks.due_date',
+            'tasks.project_id',
+            'projects.title as project'
+          ),
       ])
       for (const r of projects) {
         dated.push({

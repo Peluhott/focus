@@ -64,10 +64,7 @@ export default class Workspace extends AppBaseModel {
 
   /** The user's workspaces in list order. */
   static ofUser(userId: number) {
-    return Workspace.query()
-      .where('user_id', userId)
-      .orderBy('position')
-      .orderBy('id')
+    return Workspace.query().where('user_id', userId).orderBy('position').orderBy('id')
   }
 }
 
