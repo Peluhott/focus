@@ -50,7 +50,6 @@ export default function Calendar() {
   const byDay = new Map<string, CalendarEntry[]>()
   for (const e of entries ?? []) byDay.set(e.date, [...(byDay.get(e.date) ?? []), e])
   const total = entries?.length ?? 0
-  const overdue = (entries ?? []).filter((e) => e.date < today).length
 
   const first = new Date(y, m - 1, 1)
   const monthName = first.toLocaleString('en-US', { month: 'long' })
@@ -88,7 +87,6 @@ export default function Calendar() {
           ) : (
             <span>{total ? `${plural(total, 'item', 'items')} due in ${monthName}` : `Nothing due in ${monthName}`}</span>
           )}
-          {overdue > 0 && <span className="cal-overdue">{overdue} overdue</span>}
         </p>
       </header>
 
@@ -250,18 +248,19 @@ function Agenda({ first, today, byDay }: DayProps) {
 
 /** One to-do: opens the To-dos page scrolled to it. */
 function Item({ entry, today, large }: { entry: CalendarEntry; today: string; large?: boolean }) {
-  const overdue = entry.date < today
+  // A passed day is amber, and never counted or called overdue (catch-up handoff).
+  const past = entry.date < today
   return (
     <Link
       to="/todos"
       state={{ focusTodo: entry.id }}
-      className={`cal-item${large ? ' large' : ''}${overdue ? ' overdue' : ''}`}
+      className={`cal-item${large ? ' large' : ''}${past ? ' past' : ''}`}
       title={entry.title}
     >
       <CheckSquareIcon className="cal-item-icon" aria-hidden />
       <span className="cal-item-title">
         {entry.title}
-        {overdue && <span className="sr-only"> (overdue)</span>}
+        {past && <span className="sr-only"> (from earlier)</span>}
       </span>
     </Link>
   )

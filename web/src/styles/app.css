@@ -648,7 +648,6 @@ a:hover { color: var(--color-accent-800); }
   display: flex; flex-wrap: wrap; justify-content: center; gap: 4px var(--space-4);
   margin: 0; font-size: 14px; color: var(--color-neutral-800);
 }
-.cal-overdue { color: oklch(0.42 0.1 70); }
 .cal-empty { margin-top: var(--space-8); }
 .cal-grid {
   display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -675,7 +674,7 @@ a:hover { color: var(--color-accent-800); }
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
   overflow: hidden; overflow-wrap: anywhere;
 }
-.cal-item.overdue, .cal-item.overdue .cal-item-icon { color: oklch(0.42 0.1 70); }
+.cal-item.past, .cal-item.past .cal-item-icon { color: var(--color-amber-text); }
 .cal-item.large { grid-template-columns: 17px minmax(0, 1fr); gap: 6px; font-size: 15px; line-height: 1.35; }
 .cal-item.large .cal-item-icon { font-size: 17px; }
 .cal-item.large .cal-item-title { display: block; -webkit-line-clamp: unset; }
