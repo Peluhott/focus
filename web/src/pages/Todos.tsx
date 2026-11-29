@@ -17,10 +17,13 @@ import {
 } from '@phosphor-icons/react'
 import HintCard from '../components/HintCard'
 import AutoGrowTextarea from '../components/AutoGrowTextarea'
+import CatchUp from '../components/CatchUp'
+import DatePicker from '../components/DatePicker'
+import Someday from '../components/Someday'
 import NotesField from '../components/NotesField'
 import SortableList from '../components/SortableList'
 import { completionToast, milestoneSentence } from '../lib/climb'
-import { isOverdue, shortDate, todayISO } from '../lib/dates'
+import { hardLabel, isPast, pastLabel, softLabel, useToday } from '../lib/dates'
 import { activeOf, useGoals } from '../lib/goals'
 import { useAiOn } from '../lib/settings'
 import { isTemp, tempId } from '../lib/optimistic'
@@ -44,21 +47,64 @@ import {
 } from '../lib/todos'
 import type { LinkTarget, Todo } from '../lib/types'
 
+/** Catch up's open state lasts for the session (catch-up handoff: "acceptable"). */
+const TRAY_KEY = 'focus.catchUpOpen'
+
+/**
+ * A soft target that has passed waits in Catch up instead of the list
+ * (catch-up handoff §3). Hard deadlines stay; recurring to-dos never carry
+ * over.
+ */
+const inCatchUp = (t: Todo, today: string) =>
+  !t.recurring && !isTemp(t.id) && !!t.date && t.date_kind === 'soft' && isPast(t.date, today)
+
+/** A hard deadline that has passed: stays in place, with an amber edge. */
+const carriedOver = (t: Todo, today: string) =>
+  !t.recurring && !!t.date && t.date_kind === 'hard' && isPast(t.date, today)
+
 /** To-dos (README §3): one list, in the order you set. */
 export default function Todos() {
   const { data: todos, isPending, isError } = useTodos()
   const add = useAddTodo()
   const move = useMoveTodo()
   const aiOn = useAiOn()
+  // Re-renders at local midnight, so passed soft targets move to Catch up.
+  const today = useToday()
   // Loaded here too, so completion toasts can tell when you reach a camp.
   useCompletionStats()
   const [draft, setDraft] = useState('')
   const [expanded, setExpanded] = useState<Record<number, boolean>>({})
   const addRef = useRef<HTMLInputElement>(null)
+  const [trayOpen, setTrayOpen] = useState(() => sessionStorage.getItem(TRAY_KEY) === '1')
+  const setTray = (open: boolean) => {
+    sessionStorage.setItem(TRAY_KEY, open ? '1' : '0')
+    setTrayOpen(open)
+  }
+  const [somedayOpen, setSomedayOpen] = useState(false)
+  // Catch up's "Someday" link shows the section even while it's empty.
+  const [somedayForced, setSomedayForced] = useState(false)
+  const [somedayScroll, setSomedayScroll] = useState(0)
+  const somedayRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (somedayScroll > 0) somedayRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [somedayScroll])
+  const openSomeday = () => {
+    setSomedayForced(true)
+    setSomedayOpen(true)
+    setSomedayScroll((n) => n + 1)
+  }
+
+  const all = todos ?? []
+  const catchUp = all.filter((t) => inCatchUp(t, today))
+  const listed = all.filter((t) => !inCatchUp(t, today))
   useFocusTarget(
     !!todos,
     (id) => setExpanded((s) => ({ ...s, [id]: true })),
-    () => addRef.current?.focus()
+    () => addRef.current?.focus(),
+    // A to-do waiting in Catch up: open the tray so the row can be shown.
+    (id) => {
+      if (catchUp.some((t) => t.id === id)) setTray(true)
+    }
   )
   // Open "Help me start" cards (closing one discards it).
   const [hints, setHints] = useState<Record<number, boolean>>({})
@@ -66,15 +112,16 @@ export default function Todos() {
   // Recurring to-dos sit in their own band above the one-time list
   // (RECURRING-TODOS.md "Recurring band"); with the AI on, unaligned ones
   // move to "Set aside" at the bottom (V2-UI-CHANGES §7). Each group
-  // reorders on its own.
+  // reorders on its own. Catch up's to-dos are in none of them, but they
+  // keep their hidden place in the order (`others`).
   const setAsideIds = new Set(
-    aiOn ? (todos ?? []).filter((t) => t.alignment_status === 'unaligned').map((t) => t.id) : []
+    aiOn ? listed.filter((t) => t.alignment_status === 'unaligned').map((t) => t.id) : []
   )
-  const rest = (todos ?? []).filter((t) => !setAsideIds.has(t.id))
+  const rest = listed.filter((t) => !setAsideIds.has(t.id))
   const recurring = rest.filter((t) => t.recurring)
   const oneTime = rest.filter((t) => !t.recurring)
-  const setAside = (todos ?? []).filter((t) => setAsideIds.has(t.id))
-  const others = (group: Todo[]) => (todos ?? []).filter((t) => !group.includes(t))
+  const setAside = listed.filter((t) => setAsideIds.has(t.id))
+  const others = (group: Todo[]) => all.filter((t) => !group.includes(t))
 
   function renderGroup(items: Todo[], others: Todo[], className: string) {
     if (items.length === 0) return null
@@ -84,7 +131,7 @@ export default function Todos() {
         noun="to-do"
         className={className}
         itemId={(t) => `todo-${t.id}`}
-        itemClassName={(t) => `todo-row${rowTint(t, aiOn)}`}
+        itemClassName={(t) => `todo-row${rowTint(t, aiOn)}${carriedOver(t, today) ? ' is-carried' : ''}`}
         isLocked={(t) => isTemp(t.id)}
         onMove={(id, placement, order) => move.mutate({ id, placement, order: [...order, ...others] })}
         renderItem={(todo, handle) => (
@@ -95,8 +142,9 @@ export default function Todos() {
             onToggle={() => setExpanded((s) => ({ ...s, [todo.id]: !s[todo.id] }))}
             hintOpen={aiOn && !!hints[todo.id]}
             onToggleHint={() => setHints((s) => ({ ...s, [todo.id]: !s[todo.id] }))}
-            index={(todos ?? []).findIndex((t) => t.id === todo.id)}
+            index={all.findIndex((t) => t.id === todo.id)}
             aiOn={aiOn}
+            today={today}
           />
         )}
       />
@@ -162,7 +210,22 @@ export default function Todos() {
           )}
         </>
       )}
-      {!isPending && todos?.length === 0 && <p className="empty muted centered">Nothing on the list.</p>}
+      {!isPending && todos && listed.length === 0 && <p className="empty muted centered">Nothing on the list.</p>}
+      {todos && (
+        <CatchUp
+          items={catchUp}
+          today={today}
+          open={trayOpen}
+          onToggle={() => setTray(!trayOpen)}
+          onOpenSomeday={openSomeday}
+        />
+      )}
+      <Someday
+        ref={somedayRef}
+        open={somedayOpen}
+        forced={somedayForced}
+        onToggle={() => setSomedayOpen((o) => !o)}
+      />
     </section>
   )
 }
@@ -213,7 +276,12 @@ const MAX_CHIPS = 3
  * the to-do it opened and flash that row (search also expands it). Search's
  * "New to-do" focuses the add field.
  */
-function useFocusTarget(loaded: boolean, expand: (id: number) => void, focusAdd: () => void) {
+function useFocusTarget(
+  loaded: boolean,
+  expand: (id: number) => void,
+  focusAdd: () => void,
+  reveal: (id: number) => void
+) {
   const location = useLocation()
   const navigate = useNavigate()
   const state = location.state as { focusTodo?: number; expand?: boolean; focusAdd?: boolean } | null
@@ -228,12 +296,20 @@ function useFocusTarget(loaded: boolean, expand: (id: number) => void, focusAdd:
   useEffect(() => {
     if (!loaded || target === undefined) return
     if (wantsExpand) expand(target)
-    const el = document.getElementById(`todo-${target}`)
-    if (el) {
+    reveal(target)
+    // The row may only appear on the next render (Catch up opening).
+    let tries = 0
+    const show = () => {
+      const el = document.getElementById(`todo-${target}`)
+      if (!el) {
+        if (++tries < 10) window.requestAnimationFrame(show)
+        return
+      }
       el.scrollIntoView({ block: 'center', behavior: 'smooth' })
       el.classList.add('is-target')
       window.setTimeout(() => el.classList.remove('is-target'), 2000)
     }
+    show()
     // Clear the state so a refresh or Back doesn't scroll again.
     navigate('.', { replace: true, state: null })
   }, [loaded, target, navigate])
@@ -248,6 +324,7 @@ function TodoRow({
   onToggleHint,
   index,
   aiOn,
+  today,
 }: {
   todo: Todo
   handle: ReactNode
@@ -257,6 +334,7 @@ function TodoRow({
   onToggleHint: () => void
   index: number
   aiOn: boolean
+  today: string
 }) {
   const update = useUpdateTodo()
   const dismiss = useDismissTodo()
@@ -293,13 +371,12 @@ function TodoRow({
   const qc = useQueryClient()
   const toast = useToast()
   const saved = !isTemp(todo.id)
-  const overdue = todo.date ? isOverdue(todo.date) : false
   // AI display rules (spec "How it's shown"); nothing at all while it's off.
   const status = aiOn ? todo.alignment_status : null
   const matches = todo.matches ?? []
   const manual = todo.alignment_source === 'manual'
   const recurring = todo.recurring
-  const today = doneToday(todo, todayISO())
+  const checkedToday = doneToday(todo, today)
 
   // Goal badges. With 2+ goals they get a line of their own under the title,
   // so the title keeps the row's width instead of wrapping around them.
@@ -452,9 +529,9 @@ function TodoRow({
           />
         )}
         {recurring && (
-          <span className="tally" aria-label={`Done ${todo.completion_count} times${today ? ', done today' : ''}`}>
+          <span className="tally" aria-label={`Done ${todo.completion_count} times${checkedToday ? ', done today' : ''}`}>
             <span aria-hidden>Done {todo.completion_count}×</span>
-            {today && (
+            {checkedToday && (
               <span className="tally-today" aria-hidden>
                 <CheckIcon size={12} />
                 today
@@ -473,11 +550,7 @@ function TodoRow({
             Retry check
           </button>
         )}
-        {todo.date && !recurring && (
-          <span className={`tag date-chip${overdue ? ' overdue' : ''}`}>
-            {overdue ? `Overdue · ${shortDate(todo.date)}` : shortDate(todo.date)}
-          </span>
-        )}
+        {todo.date && !recurring && <DateMarker date={todo.date} kind={todo.date_kind} today={today} />}
         {aiOn && saved && (
           <button
             className={`btn btn-ghost btn-icon row-icon hint-button${hintOpen ? ' is-open' : ''}`}
@@ -532,6 +605,25 @@ function TodoRow({
       )}
       {expanded && saved && (
         <div className="row-panel">
+          {!recurring && (
+            <DatePicker
+              variant="panel"
+              today={today}
+              kind={todo.date_kind}
+              onPick={(date, kind) => {
+                update.mutate({ id: todo.id, patch: { date, date_kind: kind } })
+                onToggle()
+              }}
+              onKind={
+                todo.date ? (kind) => update.mutate({ id: todo.id, patch: { date_kind: kind } }) : undefined
+              }
+              onClear={() => {
+                update.mutate({ id: todo.id, patch: { date: null } })
+                onToggle()
+              }}
+              onClose={onToggle}
+            />
+          )}
           <NotesField
             className="on-bg"
             style={{ minHeight: 64 }}
@@ -551,23 +643,6 @@ function TodoRow({
               <RepeatIcon size={16} aria-hidden />
               Repeat
             </label>
-            {!recurring && (
-              <>
-                <input
-                  type="date"
-                  className="input on-bg"
-                  aria-label="Date"
-                  style={{ width: 'auto' }}
-                  value={todo.date ?? ''}
-                  onChange={(e) => update.mutate({ id: todo.id, patch: { date: e.target.value || null } })}
-                />
-                {todo.date && (
-                  <button className="btn btn-ghost" onClick={() => update.mutate({ id: todo.id, patch: { date: null } })}>
-                    Clear date
-                  </button>
-                )}
-              </>
-            )}
             {aiOn && (
               <button className="btn btn-ghost" onClick={() => setLinking(true)}>
                 <LinkIcon size={16} aria-hidden />
@@ -589,6 +664,40 @@ function TodoRow({
       )}
       </div>
     </div>
+  )
+}
+
+/**
+ * The date in a row (catch-up handoff, "Dates"): a hard deadline is upright
+ * ink with a square ("Due Tue, Dec 1"; bold on the day); a soft target is
+ * italic grey with an open circle ("Thu"). A hard deadline that has passed
+ * turns amber: "Due Tue · carried over". Never "overdue", never a count.
+ */
+function DateMarker({ date, kind, today }: { date: string; kind: Todo['date_kind']; today: string }) {
+  const past = isPast(date, today)
+  if (kind === 'hard') {
+    if (past) {
+      return (
+        <span className="date-mark is-hard is-past" title="Hard deadline">
+          <span className="mark-square" aria-hidden />
+          <span>
+            Due {pastLabel(date, today)} <em>· carried over</em>
+          </span>
+        </span>
+      )
+    }
+    return (
+      <span className={`date-mark is-hard${date === today ? ' is-today' : ''}`} title="Hard deadline">
+        <span className="mark-square" aria-hidden />
+        <span>{hardLabel(date, today)}</span>
+      </span>
+    )
+  }
+  return (
+    <span className="date-mark is-soft" title="Soft target">
+      <span className="mark-circle" aria-hidden />
+      {past ? `from ${pastLabel(date, today)}` : softLabel(date, today)}
+    </span>
   )
 }
 

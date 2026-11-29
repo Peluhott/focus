@@ -23,7 +23,16 @@ export type DeleteItem = {
 }
 
 export type ToastState =
-  | { kind: 'info'; id: number; message: string; undo?: () => void; duration: number; paused: boolean }
+  | {
+      kind: 'info'
+      id: number
+      message: string
+      /** A second, quieter line (e.g. "It’s in Someday if you ever want it back."). */
+      sub?: string
+      undo?: () => void
+      duration: number
+      paused: boolean
+    }
   | { kind: 'delete'; id: number; items: DeleteItem[]; duration: number; paused: boolean }
 
 const UNDO_MS = 10_000
@@ -71,11 +80,17 @@ function commitItems(items: DeleteItem[]): Promise<void> {
   ).then(() => undefined)
 }
 
+export type ToastOptions = {
+  sub?: string
+  /** Overrides the default (10 s with Undo, 5 s without). */
+  duration?: number
+}
+
 /** Show a toast, optionally with Undo. Replaces whatever shows. */
-export function showToast(message: string, undo?: () => void) {
+export function showToast(message: string, undo?: () => void, opts: ToastOptions = {}) {
   const current = state
-  const duration = undo ? UNDO_MS : INFO_MS
-  emit({ kind: 'info', id: nextId++, message, undo, duration, paused: false })
+  const duration = opts.duration ?? (undo ? UNDO_MS : INFO_MS)
+  emit({ kind: 'info', id: nextId++, message, sub: opts.sub, undo, duration, paused: false })
   startTimer(duration)
   if (current?.kind === 'delete') commitItems(current.items)
 }
@@ -152,7 +167,7 @@ const subscribe = (fn: () => void) => {
 
 export const useToastState = () => useSyncExternalStore(subscribe, () => state)
 
-export type ShowToast = (message: string, undo?: () => void) => void
+export type ShowToast = (message: string, undo?: () => void, opts?: ToastOptions) => void
 
 /** Show the toast, optionally with Undo (10 s with Undo, 5 s without). */
 export const useToast = (): ShowToast => showToast

@@ -29,6 +29,8 @@ export function useAddTodo() {
         title,
         notes: '',
         date: null,
+        date_kind: 'soft',
+        someday_at: null,
         position: '',
         done: false,
         done_at: null,
@@ -47,7 +49,7 @@ export function useAddTodo() {
   })
 }
 
-export type TodoPatch = Partial<Pick<Todo, 'title' | 'notes' | 'date' | 'recurring'>>
+export type TodoPatch = Partial<Pick<Todo, 'title' | 'notes' | 'date' | 'date_kind' | 'recurring'>>
 
 /** The AI result is cleared while a check runs (spec: "nothing while checking"). */
 const CHECKING: Pick<
@@ -77,8 +79,10 @@ export function useUpdateTodo() {
           ((body.title !== undefined && body.title !== t.title) ||
             (body.notes !== undefined && body.notes !== t.notes))
         // Repeat on: the date goes (repeating to-dos have no date).
-        const date = body.recurring ? { date: null } : {}
-        return { ...t, ...body, ...date, ...(recheck ? CHECKING : {}) }
+        const next: Todo = { ...t, ...body, ...(body.recurring ? { date: null } : {}), ...(recheck ? CHECKING : {}) }
+        // A cleared date is soft again (same rule as the server).
+        if (next.date === null) next.date_kind = 'soft'
+        return next
       }),
   })
 }
@@ -348,4 +352,91 @@ export function useUndoCompletion() {
     },
     alsoInvalidate: () => [statsKey, doneTodayKey],
   })
+}
+
+/** Someday: the to-dos you let go (Catch up's "Let it go"), in list order. */
+export const somedayKey = ['someday'] as const
+
+export function useSomeday() {
+  const select = useVisible<Todo>('todo')
+  return useQuery({ queryKey: somedayKey, queryFn: () => fetchAll<Todo>('/todos?someday=true'), select })
+}
+
+/** Put `todo` into a list in position order (the server's order for open to-dos). */
+function byPosition(list: Todo[], todo: Todo): Todo[] {
+  const next = list.filter((t) => t.id !== todo.id)
+  const at = next.findIndex((t) => !isTemp(t.id) && t.position > todo.position)
+  next.splice(at < 0 ? next.length : at, 0, todo)
+  return next
+}
+
+/**
+ * "Let it go": the to-do leaves the list (and Catch up) for Someday. Not
+ * done, not deleted; its date is cleared and its position kept, so it can
+ * come back where it was.
+ */
+export function useLetGo() {
+  const qc = useQueryClient()
+  return useOptimisticMutation<Todo, { todo: Todo }, Todo[]>({
+    scope: 'todos',
+    queryKey: key,
+    mutationFn: ({ todo }) => patch<Todo>(`/todos/${todo.id}`, { someday: true }),
+    apply: (old, { todo }) => old.filter((t) => t.id !== todo.id),
+    alsoApply: (_qc, { todo }) => {
+      const gone: Todo = { ...todo, date: null, date_kind: 'soft', someday_at: new Date().toISOString() }
+      qc.setQueryData<Todo[]>(somedayKey, (old) => (old ? byPosition(old, gone) : old))
+    },
+    alsoInvalidate: () => [somedayKey, ['calendar']],
+  })
+}
+
+/**
+ * Back from Someday to its old spot in the list. `date`/`date_kind` restore
+ * what it had (Undo of "Let it go"); otherwise it comes back with no date.
+ * With the AI on it's checked again (Someday isn't re-checked while there).
+ */
+export function useBackToList() {
+  const aiOn = useAiOn()
+  const qc = useQueryClient()
+  return useOptimisticMutation<
+    Todo,
+    { todo: Todo; date?: string | null; date_kind?: Todo['date_kind'] },
+    Todo[]
+  >({
+    scope: 'todos',
+    queryKey: key,
+    mutationFn: ({ todo, date, date_kind }) =>
+      patch<Todo>(`/todos/${todo.id}`, {
+        someday: false,
+        ...(date ? { date, date_kind: date_kind ?? 'soft' } : {}),
+      }),
+    apply: (old, { todo, date, date_kind }) => {
+      const recheck = aiOn && todo.alignment_source !== 'manual' && todo.alignment_status !== 'dismissed'
+      const back: Todo = {
+        ...todo,
+        someday_at: null,
+        date: date ?? null,
+        date_kind: date ? (date_kind ?? 'soft') : 'soft',
+        ...(recheck ? CHECKING : {}),
+      }
+      return byPosition(old, back)
+    },
+    alsoApply: (_qc, { todo }) => {
+      qc.setQueryData<Todo[]>(somedayKey, (old) => old?.filter((t) => t.id !== todo.id))
+    },
+    alsoInvalidate: () => [somedayKey, ['calendar']],
+  })
+}
+
+/** Delete from Someday, with Undo (sent when the toast ends). */
+export function useDeleteSomeday() {
+  const qc = useQueryClient()
+  return (todo: Todo) =>
+    deferDelete(qc, {
+      kind: 'todo',
+      id: todo.id,
+      title: todo.title,
+      lists: [somedayKey],
+      commit: () => del(`/todos/${todo.id}`),
+    })
 }

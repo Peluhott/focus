@@ -10,6 +10,10 @@ export type Todo = {
   notes: string
   /** "YYYY-MM-DD" or null */
   date: string | null
+  /** Soft target (default; once past it waits in Catch up) or hard deadline. */
+  date_kind: DateKind
+  /** "Let it go": in Someday since then (still open, keeps its position). */
+  someday_at: string | null
   position: string
   done: boolean
   done_at: string | null
@@ -32,6 +36,8 @@ export type Todo = {
   /** Set on the response to a recurring check-off (for Undo). */
   completion_id?: number
 }
+
+export type DateKind = 'soft' | 'hard'
 
 export type TodoMatch = { type: 'goal'; id: number; title: string; confidence: number | null }
 

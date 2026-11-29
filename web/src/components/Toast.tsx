@@ -31,7 +31,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   let message: ReactNode = null
   let undoLabel: string | null = null
   if (toast?.kind === 'info') {
-    message = <span className="toast-msg">{toast.message}</span>
+    message = (
+      <span className="toast-msg">
+        {toast.message}
+        {toast.sub && <span className="toast-sub">{toast.sub}</span>}
+      </span>
+    )
     if (toast.undo) undoLabel = 'Undo'
   } else if (toast?.kind === 'delete') {
     const n = toast.items.length

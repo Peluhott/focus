@@ -251,6 +251,7 @@ a:hover { color: var(--color-accent-800); }
 }
 .toast-row { display: flex; align-items: center; gap: var(--space-3); padding: 8px 8px 8px 16px; }
 .toast-msg { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.toast-sub { font-size: 13px; font-style: italic; color: var(--color-neutral-700); }
 .toast-list {
   font-style: italic; font-size: 13px; color: var(--color-neutral-700);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -351,12 +352,26 @@ a:hover { color: var(--color-accent-800); }
   .struck-text::after, .done-today-count.is-bump { animation: none; }
   .todo-fold, .todo-row:has(> .todo-fold.is-folding) { transition: none; }
 }
-.date-chip { background: var(--color-neutral-200); color: var(--color-neutral-800); white-space: nowrap; flex: none; }
-/* Amber is only for overdue; red is reserved for the AI flag. */
-.date-chip.overdue {
-  background: color-mix(in srgb, var(--color-process-yellow) 30%, var(--color-bg));
-  color: oklch(0.42 0.1 70);
+/* Dates (catch-up handoff, "Dates" and Color Key). Amber means only "a
+   day that has passed"; red stays the AI flag's. Never a count of days. */
+:root {
+  --color-amber: oklch(0.76 0.13 75);
+  --color-amber-text: oklch(0.47 0.09 68);
 }
+.date-mark {
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  font-size: 13px; white-space: nowrap;
+}
+.date-mark em { font-style: italic; }
+.mark-square { width: 6px; height: 6px; flex: none; background: currentColor; }
+.mark-circle { width: 6px; height: 6px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; }
+.date-mark.is-hard { color: var(--color-text); }
+.date-mark.is-hard.is-today { font-weight: 600; }
+.date-mark.is-hard.is-today .mark-square { width: 7px; height: 7px; }
+.date-mark.is-soft { font-style: italic; color: var(--color-neutral-700); }
+.date-mark.is-past { color: var(--color-amber-text); }
+.date-mark.is-past .mark-square { background: var(--color-amber); }
+.amber-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--color-amber); }
 
 /* AI alignment (README §2). Magenta is reserved for the unaligned flag, and
    it always comes with the warning icon and the reason text. */
@@ -387,6 +402,9 @@ a:hover { color: var(--color-accent-800); }
 /* 2+ goals: the badges sit on their own line, lined up with the title. */
 .match-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 4px 60px; }
 .match-line .align-chip { max-width: 200px; }
+/* A hard deadline that has passed stays in place with an amber edge. After
+   the tints, so the amber edge wins over red and green (the tints stay). */
+.todo-row.is-carried { border-left-color: var(--color-amber); }
 
 /* Recurring to-dos (RECURRING-TODOS.md) */
 .repeat-icon { flex: none; margin-left: -4px; color: var(--color-accent-700); }
@@ -685,10 +703,10 @@ a:hover { color: var(--color-accent-800); }
 .cal-day.today .cal-day-items { box-shadow: inset 2px 0 0 var(--color-accent); }
 
 /* Arriving from the Calendar: the to-do it opened flashes once. */
-.todo-row.is-target, .goal-col.is-target, .archived-row.is-target { animation: target-flash 2s ease-out; }
+.todo-row.is-target, .goal-col.is-target, .archived-row.is-target, .catch-up-row.is-target { animation: target-flash 2s ease-out; }
 @keyframes target-flash { from { background: var(--color-accent-100); } to { background: transparent; } }
 @media (prefers-reduced-motion: reduce) {
-  .todo-row.is-target, .goal-col.is-target, .archived-row.is-target { animation: none; background: var(--color-accent-100); }
+  .todo-row.is-target, .goal-col.is-target, .archived-row.is-target, .catch-up-row.is-target { animation: none; background: var(--color-accent-100); }
 }
 
 /* Keep "+N more" lists inside the grid on the last columns. */
@@ -1099,3 +1117,87 @@ a:hover { color: var(--color-accent-800); }
 .feedback-error { margin: 0; font-size: 14px; color: var(--color-accent-2-800); }
 .feedback-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 .feedback-sent-icon { color: var(--color-accent-700); }
+
+/* — date picker (catch-up handoff §2) — */
+.date-picker { display: grid; gap: var(--space-3); max-width: 520px; box-sizing: border-box; }
+.date-picker.is-popover {
+  margin: 8px 0 8px 16px; padding: var(--space-4);
+  background: var(--color-bg); box-shadow: var(--shadow-md); border-radius: var(--radius-md);
+}
+.date-picker.is-panel { padding-bottom: var(--space-1); }
+.date-kind { justify-self: start; }
+.date-kind .seg-opt { gap: 8px; padding: 8px 14px; font-size: 14px; }
+.kind-mark { width: 7px; height: 7px; flex: none; }
+.kind-mark.is-soft { border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; }
+.kind-mark.is-hard { background: currentColor; }
+.date-picker-hint { margin: 0; font-size: 14px; color: var(--color-neutral-800); }
+.date-picker-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.date-picker-quick .btn { padding: 6px 12px; font-size: 14px; }
+.date-picker-pick { position: relative; display: inline-flex; }
+.date-picker-pick .btn { padding: 6px 10px; color: var(--color-accent-700); }
+/* The native field only supplies the calendar; the button opens it. */
+.date-picker-native {
+  position: absolute; left: 0; bottom: 0; width: 1px; height: 1px;
+  opacity: 0; pointer-events: none; border: 0; padding: 0;
+}
+.date-picker-foot { display: flex; justify-content: space-between; gap: 8px; }
+.date-picker-foot.is-end { justify-content: flex-end; }
+.date-picker-foot .btn { padding: 4px 8px; font-size: 13px; }
+.date-picker-clear { color: var(--color-neutral-700); }
+
+/* — Catch up (catch-up handoff §3) and Someday — */
+.catch-up, .someday {
+  display: grid; gap: var(--space-2);
+  max-width: 720px; margin: var(--space-8) auto 0;
+}
+.catch-up-toggle {
+  justify-self: start; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px;
+  border: 0; padding: 4px; margin-left: -4px; background: transparent;
+  border-radius: var(--radius-sm); cursor: pointer; font: inherit; text-align: left; color: var(--color-text);
+}
+.catch-up-toggle:hover { color: var(--color-accent-700); }
+.catch-up-caret { align-self: center; font-size: 16px; transition: transform 0.15s; }
+.catch-up-toggle.is-open .catch-up-caret { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .catch-up-caret { transition: none; } }
+.catch-up-title, .someday-title { font-family: var(--font-heading); font-weight: 600; font-size: 22px; }
+.catch-up-kicker { font-size: 16px; font-style: italic; color: var(--color-neutral-700); }
+.catch-up-toggle:hover .catch-up-kicker { color: inherit; }
+.catch-up-preview {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px;
+  padding-left: 26px; font-size: 15px; color: var(--color-neutral-700);
+}
+.catch-up-preview-item { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.catch-up-more { font-style: italic; }
+.catch-up-intro, .someday-intro {
+  margin: 0 0 var(--space-2); padding-left: 26px;
+  font-size: 15px; font-style: italic; color: var(--color-neutral-800);
+}
+.catch-up-list { display: flex; flex-direction: column; gap: 2px; }
+.catch-up-row { padding: 4px 4px 4px 26px; border-radius: var(--radius-md); }
+.catch-up-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.catch-up-text {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px;
+  flex: 1 1 240px; min-width: 0; padding: 5px 0;
+}
+.catch-up-name { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; min-width: 0; overflow-wrap: anywhere; }
+.catch-up-from { font-size: 13px; font-style: italic; color: var(--color-amber-text); }
+.catch-up-actions, .someday-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-left: auto; }
+.catch-up-action { padding: 4px 10px; font-size: 14px; color: var(--color-accent-700); }
+.catch-up-action.is-letgo { color: var(--color-neutral-800); }
+.catch-up-foot { margin: var(--space-2) 0 0; padding-left: 26px; font-size: 13px; color: var(--color-neutral-700); }
+.link-button {
+  border: 0; padding: 0; background: none; font: inherit; cursor: pointer;
+  color: var(--color-accent-700); text-decoration: underline; text-underline-offset: 3px;
+}
+.link-button:hover { color: var(--color-accent-800); }
+@media (pointer: coarse) {
+  .catch-up-action, .catch-up-toggle { min-height: 44px; }
+  .someday-actions .tiny-icon { width: 44px; height: 44px; }
+}
+.someday-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.someday-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px;
+  padding: 4px 4px 4px 26px;
+}
+.someday-name { flex: 1 1 240px; min-width: 0; padding: 5px 0; font-size: 16px; color: var(--color-neutral-800); overflow-wrap: anywhere; }
+.someday-empty { margin: 0; padding-left: 26px; font-size: 14px; color: var(--color-neutral-700); }
