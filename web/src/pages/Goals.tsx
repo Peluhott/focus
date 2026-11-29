@@ -426,6 +426,8 @@ function GoalColumn({
   const moveSub = useMoveSubGoal()
   const [subAdding, setSubAdding] = useState(false)
   const [subDraft, setSubDraft] = useState('')
+  // The goal's to-dos start hidden; the label opens them.
+  const [todosOpen, setTodosOpen] = useState(false)
   const saved = !isTemp(goal.id)
   const menuRef = useRef<HTMLDivElement>(null)
   useDismiss(menuOpen, menuRef, () => setMenuOpen(false))
@@ -567,8 +569,21 @@ function GoalColumn({
       </div>
 
       <div className="goal-section">
-        <h6 className="goal-section-label">{todos.length ? `To-dos · ${todos.length}` : 'To-dos'}</h6>
         {todos.length ? (
+          <button
+            type="button"
+            className="goal-section-label goal-todos-toggle"
+            aria-expanded={todosOpen}
+            onClick={() => setTodosOpen((o) => !o)}
+          >
+            {todosOpen ? <CaretDownIcon aria-hidden /> : <CaretRightIcon aria-hidden />}
+            To-dos · {todos.length}
+          </button>
+        ) : (
+          <h6 className="goal-section-label">To-dos</h6>
+        )}
+        {todos.length ? (
+          todosOpen && (
           <ul className="goal-todos" tabIndex={0} aria-label="To-dos for this goal">
             {todos.map((t) => (
               <li key={t.id} className="goal-todo">
@@ -577,6 +592,7 @@ function GoalColumn({
               </li>
             ))}
           </ul>
+          )
         ) : (
           <span className="goal-none">None yet</span>
         )}
