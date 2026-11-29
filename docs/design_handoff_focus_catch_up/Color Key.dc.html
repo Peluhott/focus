@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/broadsheet-acaa9821-8bb4-43a7-9e1b-f85d9d70fd94/styles.css">
+  <script src="_ds/broadsheet-acaa9821-8bb4-43a7-9e1b-f85d9d70fd94/_ds_bundle.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+  <style>body { margin: 0; background: var(--color-neutral-100); color: var(--color-text); font-family: var(--font-body); text-wrap: pretty; } a { color: var(--color-accent-700); } a:hover { color: var(--color-accent-800); }</style>
+</helmet>
+<section style="box-sizing: border-box; padding: var(--space-8) var(--space-8) 0; display: grid; gap: var(--space-4);">
+  <div style="display: grid; gap: var(--space-2); max-width: 820px;">
+    <h6 style="margin: 0; color: var(--color-accent-700);">Focus · To-do list color and marker key</h6>
+    <h2 style="margin: 0; font-style: italic; font-weight: 400;">How each state looks in the list</h2>
+  </div>
+  <div id="2a" style="display: grid; gap: var(--space-2);">
+    <span class="tag tag-accent" style="justify-self: start; font-weight: 600;">2a</span>
+    <div style="width: 1120px; box-sizing: border-box; padding: var(--space-8) 56px; background: var(--color-bg); box-shadow: var(--shadow-md); display: grid; gap: var(--space-8);">
+
+      <div style="display: grid; gap: var(--space-2);">
+        <h4 style="margin: 0;">Dates</h4>
+        <p style="margin: 0 0 var(--space-2); font-size: 15px; color: var(--color-neutral-800);">Hard deadlines: upright text and a solid square. Soft targets: italic text and an open circle. Dates are plain ink, with no color, until they pass.</p>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2px var(--space-8); align-items: center;">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Pay rent</span><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px;"><span style="width: 6px; height: 6px; background: currentColor;"></span><span>Due Tue, Dec 1</span></span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Hard deadline, later this week or beyond</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Submit the grant report</span><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px;"><span style="width: 6px; height: 6px; background: currentColor;"></span><span>Due tomorrow</span></span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Hard deadline, tomorrow: the date becomes a word</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Renew car registration</span><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600;"><span style="width: 7px; height: 7px; background: currentColor;"></span><span>Due today</span></span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Hard deadline, today: same ink, set in semibold</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Clean out the garage</span><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-style: italic; color: var(--color-neutral-700);"><span style="width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor;"></span><span>Thu</span></span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Soft target, later</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Call Grandma</span><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-style: italic; color: var(--color-neutral-700);"><span style="width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor;"></span><span>tomorrow</span></span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Soft target, tomorrow</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Water the plants</span><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-style: italic; color: var(--color-neutral-700);"><span style="width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor;"></span><span>today</span></span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Soft target, today: no extra weight, since it can slip</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Renew passport</span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">No date</span>
+        </div>
+      </div>
+
+      <div style="display: grid; gap: var(--space-2);">
+        <h4 style="margin: 0;">Past dates</h4>
+        <p style="margin: 0 0 var(--space-2); font-size: 15px; color: var(--color-neutral-800);">Amber is used only for dates that have passed. It never appears with a fill, and no count of days is shown.</p>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2px var(--space-8); align-items: center;">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid oklch(0.76 0.13 75);"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Send the November invoice to Brightline</span><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: oklch(0.47 0.09 68);"><span style="width: 6px; height: 6px; background: oklch(0.76 0.13 75);"></span><span>Due Tue <span style="font-style: italic;">· carried over</span></span></span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Past hard deadline: thin amber left edge, amber square and label. It stays where you put it in the list.</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 34px;"><span style="width: 6px; height: 6px; flex: none; border-radius: 50%; background: oklch(0.76 0.13 75);"></span><span style="font-size: 16px;">Book a dentist appointment</span><span style="flex: 1; font-size: 13px; font-style: italic; color: oklch(0.47 0.09 68);">from Mon</span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Past soft target: moves into Catch up with an amber dot and "from Mon". No left edge.</span>
+        </div>
+      </div>
+
+      <div style="display: grid; gap: var(--space-2);">
+        <h4 style="margin: 0;">Goal fit</h4>
+        <p style="margin: 0 0 var(--space-2); font-size: 15px; color: var(--color-neutral-800);">Set by AI from your active goals. Red and green mean goal fit only and are never used for dates.</p>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2px var(--space-8); align-items: center;">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Sunday check-in: runs, budget, launch list</span><span class="tag" style="gap: 5px; background: oklch(0.5 0.12 150); color: var(--color-bg);"><i class="ph-duotone ph-target"></i>All goals</span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Green: matches all active goals</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Log run splits in the Focus beta</span><span class="tag" style="gap: 5px; background: oklch(0.92 0.06 150); color: oklch(0.36 0.08 150);"><i class="ph-duotone ph-target"></i>2 goals</span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Light green: matches 2 or more goals</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Easy 5 km run</span><span class="tag tag-accent" style="gap: 5px;"><i class="ph-duotone ph-target"></i>Run a half marathon</span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Cyan tag: linked to one goal, named</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid var(--color-accent-2);"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Research a new video game</span><span class="tag tag-accent-2" style="gap: 5px;"><i class="ph-duotone ph-warning"></i>Off-track</span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Red: not related to any goal. Red left edge and tag.</span>
+        </div>
+      </div>
+
+      <div style="display: grid; gap: var(--space-2);">
+        <h4 style="margin: 0;">Other markers and combinations</h4>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2px var(--space-8); align-items: center;">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><i class="ph-duotone ph-repeat" style="font-size: 16px; margin-left: -6px; color: var(--color-accent-700);"></i><span style="flex: 1; font-size: 16px;">Easy 5 km run</span><span style="font-size: 12px; color: var(--color-neutral-700);">Done 12×</span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Recurring: repeat icon and a running tally</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid oklch(0.76 0.13 75);"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Cancel the streaming trial</span><span class="tag tag-accent-2" style="gap: 5px;"><i class="ph-duotone ph-warning"></i>Off-track</span><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: oklch(0.47 0.09 68);"><span style="width: 6px; height: 6px; background: oklch(0.76 0.13 75);"></span><span>Due Wed <span style="font-style: italic;">· carried over</span></span></span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Off-track and past hard deadline: the amber edge wins, the red tag stays</span>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 8px; border-left: 2px solid transparent;"><input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent);"><span style="flex: 1; font-size: 16px;">Pay the studio deposit</span><span class="tag" style="gap: 5px; background: oklch(0.92 0.06 150); color: oklch(0.36 0.08 150);"><i class="ph-duotone ph-target"></i>2 goals</span><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600;"><span style="width: 7px; height: 7px; background: currentColor;"></span><span>Due today</span></span></div>
+          <span style="font-size: 14px; color: var(--color-neutral-800);">Goal tag and date together: tag first, date at the far right</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</x-dc>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/broadsheet-acaa9821-8bb4-43a7-9e1b-f85d9d70fd94/styles.css">
+  <script src="_ds/broadsheet-acaa9821-8bb4-43a7-9e1b-f85d9d70fd94/_ds_bundle.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+  <style>body { margin: 0; text-wrap: pretty; } a { color: var(--color-accent-700); } a:hover { color: var(--color-accent-800); }</style>
+</helmet>
+<div style="position: relative; container-type: inline-size; box-sizing: border-box; min-height: {{ minH }}; padding-bottom: 120px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body);">
+  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+    <header style="padding: var(--space-4) clamp(16px, 5cqi, 56px) 0;">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4) var(--space-8);">
+        <span style="padding-bottom: 13px; font-family: var(--font-heading); font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: -0.03em;">Focus</span>
+        <nav style="display: flex; gap: var(--space-8);">
+          <span style="display: grid; gap: 8px; color: var(--color-neutral-700);"><span style="font-family: var(--font-heading); font-weight: 600; font-size: 32px; line-height: 1;">Goals</span><span style="height: 5px;"></span></span>
+          <span style="display: grid; gap: 8px;"><span style="font-family: var(--font-heading); font-weight: 600; font-size: 32px; line-height: 1;">To-dos</span><span style="height: 5px; background: var(--color-text);"></span></span>
+          <span style="display: grid; gap: 8px; color: var(--color-neutral-700);"><span style="font-family: var(--font-heading); font-weight: 600; font-size: 32px; line-height: 1;">Projects</span><span style="height: 5px;"></span></span>
+        </nav>
+      </div>
+      <div style="height: 1px; background: var(--color-text);"></div>
+    </header>
+  </sc-if>
+  <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+    <header style="padding: 14px 16px 0;">
+      <div style="display: flex; align-items: flex-end; justify-content: space-between;">
+        <span style="padding-bottom: 10px; font-family: var(--font-heading); font-weight: 600; font-size: 30px; line-height: 1; letter-spacing: -0.03em;">Focus</span>
+        <span style="display: flex; gap: 2px; padding-bottom: 2px;">
+          <button class="btn btn-ghost btn-icon" type="button" aria-label="Search" style="width: 44px; height: 44px;"><i class="ph-duotone ph-magnifying-glass" style="font-size: 20px; color: var(--color-accent-700);"></i></button>
+          <button class="btn btn-ghost btn-icon" type="button" aria-label="Menu" style="width: 44px; height: 44px;"><i class="ph-duotone ph-list" style="font-size: 20px;"></i></button>
+        </span>
+      </div>
+      <div style="height: 1px; background: var(--color-text);"></div>
+    </header>
+  </sc-if>
+
+  <main data-screen-label="To-dos" style="padding: var(--space-8) clamp(16px, 5cqi, 56px) 0; max-width: 880px;">
+    <h1 style="margin: 0 0 var(--space-1);">To-dos</h1>
+    <p style="margin: 0 0 var(--space-6); font-size: 17px; color: var(--color-neutral-800);">One list, in the order you set.</p>
+    <input class="input" placeholder="Add a to-do and press Enter" style="display: block; box-sizing: border-box; width: 100%; min-height: 44px; font-size: 16px; margin-bottom: var(--space-6);">
+
+    <div style="display: flex; flex-direction: column; gap: 2px;">
+      <sc-for list="{{ rows }}" as="t" hint-placeholder-count="9">
+        <div style="border-left: 2px solid {{ t.edge }}; padding: 6px 4px 6px 6px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;">
+            <span style="display: flex; align-items: center; gap: 10px; flex: 1 1 240px; min-width: 0;">
+              <i class="ph-duotone ph-dots-six-vertical" style="font-size: 18px; flex: none; cursor: grab; color: var(--color-neutral-500);"></i>
+              <input type="checkbox" aria-label="Complete" style="width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--color-accent);">
+              <sc-if value="{{ t.recurring }}"><i class="ph-duotone ph-repeat" title="Repeats" style="font-size: 16px; flex: none; margin-left: -4px; color: var(--color-accent-700);"></i></sc-if>
+              <span style="flex: 1; min-width: 0; padding: 5px 2px; font-size: 16px;">{{ t.title }}</span>
+            </span>
+            <span style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 12px; margin-left: auto;">
+              <sc-if value="{{ t.recurring }}"><span style="font-size: 12px; color: var(--color-neutral-700);">{{ t.tally }}</span></sc-if>
+              <sc-if value="{{ t.hasGoal }}"><span class="tag tag-accent" style="gap: 5px;"><i class="ph-duotone ph-target"></i>{{ t.goal }}</span></sc-if>
+              <sc-if value="{{ t.green }}"><span class="tag" style="gap: 5px; background: oklch(0.5 0.12 150); color: var(--color-bg);"><i class="ph-duotone ph-target"></i>All goals</span></sc-if>
+              <sc-if value="{{ t.lightGreen }}"><span class="tag" style="gap: 5px; background: oklch(0.92 0.06 150); color: oklch(0.36 0.08 150);"><i class="ph-duotone ph-target"></i>2 goals</span></sc-if>
+              <sc-if value="{{ t.off }}"><span class="tag tag-accent-2" style="gap: 5px;"><i class="ph-duotone ph-warning"></i>Off-track</span></sc-if>
+              <sc-if value="{{ t.hardFuture }}"><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px;"><span style="width: 6px; height: 6px; background: currentColor;"></span><span>Due {{ t.full }}</span></span></sc-if>
+              <sc-if value="{{ t.softFuture }}"><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-style: italic; color: var(--color-neutral-700);"><span style="width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor;"></span>{{ t.day }}</span></sc-if>
+              <sc-if value="{{ t.hardPast }}"><span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: oklch(0.47 0.09 68);"><span style="width: 6px; height: 6px; background: oklch(0.76 0.13 75);"></span><span>Due {{ t.day }} <span style="font-style: italic;">· carried over</span></span></span></sc-if>
+              <sc-if value="{{ t.canDate }}"><button class="btn btn-ghost btn-icon" type="button" aria-label="Date" title="Date" onClick="{{ t.onDate }}" style="width: 32px; height: 32px; color: var(--color-neutral-700);"><i class="ph-duotone ph-calendar-blank" style="font-size: 18px;"></i></button></sc-if><sc-if value="{{ t.recurring }}"><span aria-hidden="true" style="width: 32px; height: 32px;"></span></sc-if>
+            </span>
+          </div>
+          <sc-if value="{{ t.pickerOpen }}" hint-placeholder-val="{{ false }}">
+            <div data-screen-label="Date picker" style="margin: 8px 0 8px clamp(0px, 6cqi, 58px); max-width: 520px; box-sizing: border-box; display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--color-bg); box-shadow: var(--shadow-md); border-radius: var(--radius-md);">
+              <div class="seg" role="radiogroup" aria-label="Kind of date" style="justify-self: start;">
+                <label class="seg-opt" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 14px;"><input type="radio" name="{{ pk.name }}" checked="{{ pk.soft }}" onChange="{{ pk.onSoft }}"><span style="width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor;"></span>Soft target</label>
+                <label class="seg-opt" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 14px;"><input type="radio" name="{{ pk.name }}" checked="{{ pk.hard }}" onChange="{{ pk.onHard }}"><span style="width: 7px; height: 7px; background: currentColor;"></span>Hard deadline</label>
+              </div>
+              <p style="margin: 0; font-size: 14px; color: var(--color-neutral-800);">{{ pk.hint }}</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <sc-for list="{{ pk.quick }}" as="q" hint-placeholder-count="4"><button class="btn btn-secondary" type="button" onClick="{{ q.onPick }}" style="padding: 6px 12px; font-size: 14px;">{{ q.label }}</button></sc-for>
+                <button class="btn btn-ghost" type="button" style="padding: 6px 10px; font-size: 14px; color: var(--color-accent-700);"><i class="ph-duotone ph-calendar-dots"></i>Pick a date</button>
+              </div>
+              <div style="display: flex; justify-content: space-between; gap: 8px;">
+                <button class="btn btn-ghost" type="button" onClick="{{ pk.onClear }}" style="padding: 4px 8px; font-size: 13px; color: var(--color-neutral-700);">No date</button>
+                <button class="btn btn-ghost" type="button" onClick="{{ pk.onClose }}" style="padding: 4px 8px; font-size: 13px;">Close</button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ hasTray }}" hint-placeholder-val="{{ true }}">
+      <section data-screen-label="Catch up" style="margin-top: var(--space-8); display: grid; gap: var(--space-2);">
+        <button type="button" aria-expanded="{{ trayStr }}" onClick="{{ toggleTray }}" style="justify-self: start; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; border: 0; padding: 4px; margin-left: -4px; background: transparent; border-radius: var(--radius-sm); cursor: pointer; font: inherit; text-align: left; color: var(--color-text);" style-hover="color: var(--color-accent-700);">
+          <i class="ph-duotone ph-caret-right" style="align-self: center; font-size: 16px; transition: transform 0.15s; transform: rotate({{ caretRot }});"></i>
+          <span style="font-family: var(--font-heading); font-weight: 600; font-size: 22px;">Catch up</span>
+          <span style="font-size: 16px; font-style: italic; color: var(--color-neutral-700);">a few things from earlier</span>
+        </button>
+        <sc-if value="{{ trayClosed }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding-left: 26px; font-size: 15px; color: var(--color-neutral-700);">
+            <sc-for list="{{ preview }}" as="p" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 8px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: oklch(0.76 0.13 75);"></span>{{ p.title }}</span></sc-for>
+            <sc-if value="{{ previewMore }}"><span style="font-style: italic;">and a few more</span></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ trayOpen }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0 0 var(--space-2); padding-left: 26px; font-size: 15px; font-style: italic; color: var(--color-neutral-800);">No rush. Keep what still matters, move what can wait, and let go of the rest.</p>
+          <div style="display: flex; flex-direction: column; gap: 2px;">
+            <sc-for list="{{ tray }}" as="c" hint-placeholder-count="5">
+              <div style="padding: 4px 4px 4px 26px;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px;">
+                  <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; flex: 1 1 240px; min-width: 0; padding: 5px 0;">
+                    <span style="display: inline-flex; align-items: center; gap: 10px; font-size: 16px;"><span style="width: 6px; height: 6px; flex: none; border-radius: 50%; background: oklch(0.76 0.13 75);"></span>{{ c.title }}</span>
+                    <span style="font-size: 13px; font-style: italic; color: oklch(0.47 0.09 68);">{{ c.fromText }}</span>
+                  </span>
+                  <span style="display: flex; flex-wrap: wrap; gap: 2px; margin-left: auto;">
+                    <button class="btn btn-ghost" type="button" onClick="{{ c.onKeep }}" style="padding: 4px 10px; font-size: 14px; color: var(--color-accent-700);"><i class="ph-duotone ph-arrow-clockwise"></i>Keep</button>
+                    <button class="btn btn-ghost" type="button" onClick="{{ c.onLater }}" style="padding: 4px 10px; font-size: 14px; color: var(--color-accent-700);"><i class="ph-duotone ph-calendar-plus"></i>Move to later</button>
+                    <button class="btn btn-ghost" type="button" onClick="{{ c.onLetGo }}" style="padding: 4px 10px; font-size: 14px; color: var(--color-neutral-800);"><i class="ph-duotone ph-feather"></i>Let it go</button>
+                  </span>
+                </div>
+                <sc-if value="{{ c.pickerOpen }}" hint-placeholder-val="{{ false }}">
+                  <div data-screen-label="Date picker" style="margin: 8px 0 8px 16px; max-width: 520px; box-sizing: border-box; display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--color-bg); box-shadow: var(--shadow-md); border-radius: var(--radius-md);">
+                    <div class="seg" role="radiogroup" aria-label="Kind of date" style="justify-self: start;">
+                      <label class="seg-opt" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 14px;"><input type="radio" name="{{ pk.name }}" checked="{{ pk.soft }}" onChange="{{ pk.onSoft }}"><span style="width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor;"></span>Soft target</label>
+                      <label class="seg-opt" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 14px;"><input type="radio" name="{{ pk.name }}" checked="{{ pk.hard }}" onChange="{{ pk.onHard }}"><span style="width: 7px; height: 7px; background: currentColor;"></span>Hard deadline</label>
+                    </div>
+                    <p style="margin: 0; font-size: 14px; color: var(--color-neutral-800);">{{ pk.hint }}</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                      <sc-for list="{{ pk.quick }}" as="q" hint-placeholder-count="4"><button class="btn btn-secondary" type="button" onClick="{{ q.onPick }}" style="padding: 6px 12px; font-size: 14px;">{{ q.label }}</button></sc-for>
+                      <button class="btn btn-ghost" type="button" style="padding: 6px 10px; font-size: 14px; color: var(--color-accent-700);"><i class="ph-duotone ph-calendar-dots"></i>Pick a date</button>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end;"><button class="btn btn-ghost" type="button" onClick="{{ pk.onClose }}" style="padding: 4px 8px; font-size: 13px;">Close</button></div>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <p style="margin: var(--space-2) 0 0; padding-left: 26px; font-size: 13px; color: var(--color-neutral-700);">Things you let go wait in <a href="#">Someday</a>.</p>
+        </sc-if>
+      </section>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: clamp(16px, 5cqi, 56px); bottom: 24px; z-index: 5; max-width: calc(100% - 32px); box-sizing: border-box; width: max-content; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; background: var(--color-surface); box-shadow: var(--shadow-lg); border-radius: var(--radius-md); font-size: 14px;">
+      <span style="display: grid; gap: 2px; min-width: 0;"><span>{{ toastV.msg }}</span><sc-if value="{{ toastV.hasSub }}"><span style="font-size: 13px; font-style: italic; color: var(--color-neutral-700);">{{ toastV.sub }}</span></sc-if></span>
+      <button class="btn btn-ghost" type="button" onClick="{{ toastV.onUndo }}" style="flex: none; gap: 8px;">Undo<span style="padding: 0 5px; font-size: 12px; border: 1px solid var(--color-divider); border-radius: var(--radius-sm); color: var(--color-neutral-700);">⌘Z</span></button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1120,&quot;height&quot;:900},&quot;view&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;collapsed&quot;,&quot;expanded&quot;,&quot;picker&quot;,&quot;letgo&quot;],&quot;default&quot;:&quot;collapsed&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;mobile&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  static ITEMS = [
+    { id: 'invoice', title: 'Send the November invoice to Brightline', goal: 'Build an emergency fund', kind: 'hard', past: true, day: 'Tue', full: 'Tue, Nov 24' },
+    { id: 'run', title: 'Easy 5 km run', goal: 'Run a half marathon', recurring: true, count: 12 },
+    { id: 'inbox', title: 'Clean out the inbox', kind: 'soft', past: true, day: 'Wed' },
+    { id: 'review', title: 'Sunday check-in: runs, budget, launch list', match: 'all', kind: 'soft', day: 'Sun', full: 'Sun, Nov 29' },
+    { id: 'rent', title: 'Pay rent', kind: 'hard', day: 'Tue', full: 'Tue, Dec 1' },
+    { id: 'dentist', title: 'Book a dentist appointment', kind: 'soft', past: true, day: 'Mon' },
+    { id: 'splits', title: 'Log run splits in the Focus beta', match: 'two' },
+    { id: 'shoes', title: 'Order new running shoes', kind: 'soft', past: true, day: 'last week' },
+    { id: 'passport', title: 'Renew passport' },
+    { id: 'backup', title: 'Back up the laptop', kind: 'soft', past: true, day: 'Nov 12' },
+    { id: 'game', title: 'Research a new video game', off: true },
+    { id: 'chapter', title: 'Read chapter 4 of the budgeting book', kind: 'soft', past: true, day: 'last week' },
+    { id: 'sam', title: 'Reply to Sam about dinner' },
+  ];
+  constructor(props) {
+    super(props);
+    const v = props.view || 'collapsed';
+    this.uid = 'k' + Math.random().toString(36).slice(2, 8);
+    this.state = {
+      over: v === 'letgo' ? { backup: { gone: true } } : {},
+      tray: v === 'expanded' || v === 'letgo',
+      picker: v === 'picker' ? 'passport' : null,
+      kind: 'soft',
+      toast: v === 'letgo' ? { ...this.copy('gone', 'Back up the laptop'), prev: {} } : null,
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  copy(type, title, day) {
+    if (type === 'gone') return { msg: 'Let go of \u201c' + title + '.\u201d', sub: 'It\u2019s in Someday if you ever want it back.' };
+    if (type === 'kept') return { msg: 'Kept. \u201c' + title + '\u201d is back in your list.', sub: '' };
+    return { msg: '\u201c' + title + '\u201d moved to ' + day + '.', sub: '' };
+  }
+  eff(it) { const o = this.state.over[it.id] || {}; return o.gone ? null : o.date ? { ...it, ...o.date } : it; }
+  act(id, patch, toast) {
+    const prev = this.state.over;
+    this.setState({ over: { ...prev, [id]: patch }, picker: null, toast: toast ? { ...toast, prev } : this.state.toast });
+    if (toast) { clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: null }), 9000); }
+  }
+  pick(day, full) {
+    const s = this.state, it = Component.ITEMS.find(i => i.id === s.picker); if (!it) return;
+    const d = this.eff(it), wasTray = d && d.kind === 'soft' && d.past;
+    this.act(it.id, { date: { kind: s.kind, day, full, past: false } }, wasTray ? this.copy('moved', it.title, day) : null);
+  }
+  renderVals() {
+    const s = this.state, mobile = !!this.props.mobile, AMBER = 'oklch(0.76 0.13 75)';
+    const all = Component.ITEMS.map(i => this.eff(i)).filter(Boolean);
+    const isTray = d => d.kind === 'soft' && d.past;
+    const openPicker = (id, kind) => this.setState({ picker: s.picker === id ? null : id, kind: kind || 'soft' });
+    const rows = all.filter(d => !isTray(d)).map(d => {
+      const hardPast = d.kind === 'hard' && !!d.past;
+      return {
+        id: d.id, title: d.title, recurring: !!d.recurring, tally: 'Done ' + d.count + '\u00d7',
+        hasGoal: !!d.goal, goal: d.goal || '', green: d.match === 'all', lightGreen: d.match === 'two', off: !!d.off,
+        hardFuture: d.kind === 'hard' && !d.past, hardPast, softFuture: d.kind === 'soft' && !d.past,
+        day: d.day || '', full: d.full || d.day || '', aim: 'aiming for ' + (d.day === 'Today' ? 'today' : d.day === 'Tomorrow' ? 'tomorrow' : d.day),
+        edge: hardPast ? AMBER : d.off ? 'var(--color-accent-2)' : 'transparent',
+        offEdge: d.off ? 'var(--color-accent-2)' : 'transparent',
+        canDate: !d.recurring, pickerOpen: s.picker === d.id, onDate: () => openPicker(d.id, d.kind),
+      };
+    });
+    const tray = all.filter(isTray).map(d => ({
+      id: d.id, title: d.title, fromText: 'from ' + d.day, pickerOpen: s.picker === d.id,
+      onKeep: () => this.act(d.id, { date: { kind: 'soft', day: 'Today', full: 'Today', past: false } }, this.copy('kept', d.title)),
+      onLater: () => openPicker(d.id, 'soft'),
+      onLetGo: () => this.act(d.id, { gone: true }, this.copy('gone', d.title)),
+    }));
+    const hard = s.kind === 'hard', DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const week = [['Sat', 28, 'Nov'], ['Sun', 29, 'Nov'], ['Mon', 30, 'Nov'], ['Tue', 1, 'Dec'], ['Wed', 2, 'Dec'], ['Thu', 3, 'Dec'], ['Fri', 4, 'Dec']];
+    const pk = {
+      name: this.uid, soft: !hard, hard, hardStr: hard ? 'true' : 'false',
+      onSoft: () => this.setState({ kind: 'soft' }), onHard: () => this.setState({ kind: 'hard' }), onToggle: () => this.setState({ kind: hard ? 'soft' : 'hard' }),
+      hint: hard ? 'A real deadline. It stays in your list until it\u2019s done.' : 'A day you\u2019d like to get to it. If it slips, it waits in Catch up.',
+      ask: hard ? 'When is it due?' : 'When would you like to do it?',
+      track: hard ? 'var(--color-accent)' : 'var(--color-neutral-400)', knob: hard ? '18px' : '2px',
+      quick: [['Today', 'Today', 'Sat, Nov 28'], ['Tomorrow', 'Tomorrow', 'Sun, Nov 29'], ['Monday', 'Mon', 'Mon, Nov 30'], ['Next week', 'Next week', 'Mon, Dec 7']].map(([label, day, full]) => ({ label, onPick: () => this.pick(day, full) })),
+      week: week.map(([dow, n, m], i) => ({ dow: i === 0 ? 'Today' : dow, d: String(n), onPick: () => this.pick(i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : dow, dow + ', ' + m + ' ' + n) })),
+      cells: [null, null, ...Array.from({ length: 31 }, (_, k) => k + 1)].map((n, k) => n ? { isDay: true, d: String(n), onPick: () => this.pick('Dec ' + n, DOW[k % 7] + ', Dec ' + n) } : { isDay: false, d: '' }),
+      onClear: () => { if (s.picker) this.act(s.picker, { date: { kind: null, day: '', full: '', past: false } }); },
+      onClose: () => this.setState({ picker: null }),
+    };
+    const t = s.toast;
+    return {
+      isMobile: mobile, isDesktop: !mobile, minH: mobile ? '844px' : '900px', railOrder: mobile ? '-1' : '0',
+      rows, tray, hasTray: tray.length > 0, trayOpen: s.tray, trayClosed: !s.tray, trayStr: s.tray ? 'true' : 'false', caretRot: s.tray ? '90deg' : '0deg',
+      toggleTray: () => this.setState({ tray: !s.tray, picker: null }),
+      preview: tray.slice(0, 2), previewMore: tray.length > 2,
+      previewText: tray.slice(0, 2).map(x => x.title).join(' \u00b7 ') + (tray.length > 2 ? ' \u00b7 and a few more' : ''),
+      cur: tray[0] || { title: '', fromText: '' }, rest: tray.slice(1), hasRest: tray.length > 1,
+      pk, hasToast: !!t,
+      toastV: { msg: t ? t.msg : '', sub: t ? t.sub : '', hasSub: !!(t && t.sub), onUndo: () => { clearTimeout(this.tt); this.setState({ over: t ? t.prev : s.over, toast: null }); } },
+    };
+  }
+}
+</script>
+</body>
+</html>
