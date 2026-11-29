@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import {
   CheckIcon,
   DownloadSimpleIcon,
@@ -65,7 +65,6 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 function AccountSection({ user }: { user: User }) {
   const update = useUpdateAccount()
   const logout = useLogout()
-  const navigate = useNavigate()
   const [name, setName] = useState(user.display_name ?? '')
   const [email, setEmail] = useState(user.email)
   const [current, setCurrent] = useState('')
@@ -205,7 +204,7 @@ function AccountSection({ user }: { user: User }) {
           <button
             type="button"
             className="btn btn-ghost push-right"
-            onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login') })}
+            onClick={() => logout.mutate()}
             disabled={logout.isPending}
           >
             <SignOutIcon size={16} aria-hidden />

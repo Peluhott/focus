@@ -78,6 +78,8 @@ export function useLogout() {
       clearWorkspaceClients()
       rootClient.clear()
       rootClient.setQueryData(meKey, null)
+      // A full reload onto the landing page: nothing from the session stays in memory.
+      window.location.replace('/login')
     },
   })
 }
