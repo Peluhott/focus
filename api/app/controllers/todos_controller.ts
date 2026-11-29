@@ -37,13 +37,18 @@ function markPending(todo: Todo): GoalLink[] {
 }
 
 export default class TodosController {
-  /** GET /todos: open to-dos in your order (done=true for completed ones). */
+  /**
+   * GET /todos: open to-dos in your order (done=true for completed ones).
+   * Someday (let go) to-dos are left out; someday=true lists only them.
+   */
   async index({ request, workspace }: HttpContext) {
     const filters = await listTodosValidator.validate(request.qs())
     // Off-track to-dos left the list but weren't completed: never listed as done.
     const query = inWs(Todo, workspace)
       .where('done', filters.done ?? false)
       .where('off_track', false)
+    if (filters.someday) query.whereNotNull('someday_at')
+    else query.whereNull('someday_at')
     if (filters.date) query.where('date', filters.date)
     if (filters.alignment_status) query.where('alignment_status', filters.alignment_status)
 
@@ -65,6 +70,7 @@ export default class TodosController {
           title: input.title,
           notes: input.notes ?? '',
           date: input.recurring ? null : (input.date ?? null),
+          dateKind: !input.recurring && input.date ? (input.date_kind ?? 'soft') : 'soft',
           recurring: input.recurring ?? false,
           position: await topPosition(openTodosOf(workspace), trx),
           done: false,
@@ -92,6 +98,9 @@ export default class TodosController {
    * done: false, the new completion_count and completion_id (for Undo via
    * DELETE /completions/:id). New text re-runs the AI check (even on a
    * dismissed to-do); a manual link is never touched by the AI.
+   * someday: true ("Let it go") moves it to Someday and clears its date;
+   * someday: false brings it back to its old spot, and may carry the
+   * date and date_kind to restore in the same request (Undo).
    */
   async update({ params, request, workspace }: HttpContext) {
     const found = await findInWs(Todo, workspace, params.id)
@@ -111,13 +120,26 @@ export default class TodosController {
       if (willRecur && input.date && input.recurring !== false) {
         throw AppError.validation('Repeating to-dos have no date.')
       }
+      if (input.someday === true && input.date) {
+        throw AppError.validation('A to-do you let go has no date.')
+      }
 
       const textChanged =
         (input.title !== undefined && input.title !== todo.title) ||
         (input.notes !== undefined && input.notes !== todo.notes)
       if (input.title !== undefined) todo.title = input.title
       if (input.notes !== undefined) todo.notes = input.notes
+
+      // Someday before the date, so Undo can bring back the old date with it.
+      let restored = false
+      if (input.someday === true && !todo.somedayAt) {
+        todo.merge({ somedayAt: DateTime.now(), date: null })
+      } else if (input.someday === false && todo.somedayAt) {
+        todo.somedayAt = null
+        restored = true
+      }
       if (input.date !== undefined) todo.date = input.date
+      if (input.date_kind !== undefined) todo.dateKind = input.date_kind
 
       let backlog: 'move' | 'undo' | null = null
       let completion: 'log' | 'unlog' | 'repeat' | null = null
@@ -153,12 +175,20 @@ export default class TodosController {
         todo.recurring = input.recurring
         if (input.recurring) todo.date = null
       }
+      // A cleared date (No date, Repeat on, Let it go) is soft again.
+      if (todo.date === null) todo.dateKind = 'soft'
 
       let check = false
       let goals: GoalLink[] | undefined
       if (input.matched_goal_id !== undefined) {
         ;({ check, goals } = await this.link(workspace, todo, input.matched_goal_id, ai, trx))
-      } else if (textChanged && todo.alignmentSource !== 'manual' && ai) {
+      } else if (
+        ai &&
+        todo.alignmentSource !== 'manual' &&
+        (textChanged || (restored && todo.alignmentStatus !== 'dismissed'))
+      ) {
+        // Someday isn't re-checked while it waits there, so a to-do coming
+        // back is checked again (the input hash makes an unchanged one cheap).
         goals = markPending(todo)
         check = true
       }

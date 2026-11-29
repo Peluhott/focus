@@ -16,6 +16,7 @@ export default class CalendarController {
     const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`
     const rows = await inWs(Todo, workspace)
       .where('done', false)
+      .whereNull('someday_at')
       .where('recurring', false)
       .where('date', '>=', `${month}-01`)
       .where('date', '<', `${next}-01`)

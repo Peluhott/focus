@@ -5,6 +5,9 @@ import AppBaseModel from '#models/app_base_model'
 export const ALIGNMENT_STATUSES = ['pending', 'aligned', 'unaligned', 'dismissed', 'error'] as const
 export type AlignmentStatus = (typeof ALIGNMENT_STATUSES)[number]
 
+export const DATE_KINDS = ['soft', 'hard'] as const
+export type DateKind = (typeof DATE_KINDS)[number]
+
 export default class Todo extends AppBaseModel {
   @column({ isPrimary: true })
   declare id: number
@@ -22,6 +25,17 @@ export default class Todo extends AppBaseModel {
   /** Optional "YYYY-MM-DD". Informational only; never affects order. */
   @column()
   declare date: string | null
+
+  /**
+   * A soft target (default) waits in Catch up once it passes; a hard
+   * deadline stays in the list. Back to 'soft' whenever the date is cleared.
+   */
+  @column()
+  declare dateKind: DateKind
+
+  /** "Let it go": in Someday since then. Still open, keeps its position. */
+  @column.dateTime()
+  declare somedayAt: DateTime | null
 
   @column()
   declare position: string

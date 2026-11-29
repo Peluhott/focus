@@ -1,5 +1,5 @@
 import vine from '@vinejs/vine'
-import { ALIGNMENT_STATUSES } from '#models/todo'
+import { ALIGNMENT_STATUSES, DATE_KINDS } from '#models/todo'
 import { isoDate, listQuery, placement } from '#validators/common'
 
 export const listTodosValidator = vine.compile(
@@ -8,6 +8,8 @@ export const listTodosValidator = vine.compile(
     done: vine.boolean().optional(),
     date: isoDate().optional(),
     alignment_status: vine.enum(ALIGNMENT_STATUSES).optional(),
+    /** true: only Someday (let go) to-dos. Otherwise they're left out. */
+    someday: vine.boolean().optional(),
   })
 )
 
@@ -16,6 +18,7 @@ export const createTodoValidator = vine.compile(
     title: vine.string().trim().minLength(1).maxLength(500),
     notes: vine.string().maxLength(10000).optional(),
     date: isoDate().nullable().optional(),
+    date_kind: vine.enum(DATE_KINDS).optional(),
     recurring: vine.boolean().optional(),
   })
 )
@@ -25,6 +28,10 @@ export const updateTodoValidator = vine.compile(
     title: vine.string().trim().minLength(1).maxLength(500).optional(),
     notes: vine.string().maxLength(10000).optional(),
     date: isoDate().nullable().optional(),
+    /** Soft target or hard deadline. */
+    date_kind: vine.enum(DATE_KINDS).optional(),
+    /** "Let it go" (true) or "Back to list" (false). */
+    someday: vine.boolean().optional(),
     done: vine.boolean().optional(),
     /** Repeat: stays on the list; each check-off logs a completion. */
     recurring: vine.boolean().optional(),

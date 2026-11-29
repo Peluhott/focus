@@ -123,6 +123,7 @@ export default class SettingsController {
       // Turned on: every open to-do the AI may judge shows as checking.
       await inWs(Todo, workspace)
         .where('done', false)
+        .whereNull('someday_at')
         .where((q) => q.whereNull('alignment_source').orWhere('alignment_source', 'ai'))
         .where((q) => q.whereNull('alignment_status').orWhereNot('alignment_status', 'dismissed'))
         .update({ alignment_status: 'pending', alignment_reason: null })

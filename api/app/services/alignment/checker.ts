@@ -114,6 +114,7 @@ export class AlignmentChecker {
     const todos = await Todo.query()
       .where('workspace_id', workspaceId)
       .where('done', false)
+      .whereNull('someday_at')
       .where((q) => q.whereNull('alignment_source').orWhere('alignment_source', 'ai'))
       .where((q) => q.whereNull('alignment_status').orWhereNot('alignment_status', 'dismissed'))
       .orderBy('position')
