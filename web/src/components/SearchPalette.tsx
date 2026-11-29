@@ -16,6 +16,7 @@ import {
   PlusIcon,
   TargetIcon,
   TimerIcon,
+  XIcon,
 } from '@phosphor-icons/react'
 import { get } from '../lib/api'
 import { inTextField } from '../lib/dom'
@@ -288,6 +289,15 @@ function Palette() {
             onKeyDown={onKeyDown}
           />
           <kbd className="search-kbd">esc</kbd>
+          <button
+            type="button"
+            className="btn btn-ghost btn-icon tiny-icon search-close"
+            aria-label="Close search"
+            title="Close"
+            onClick={closeOverlay}
+          >
+            <XIcon aria-hidden />
+          </button>
         </div>
         <div className="search-results" id="search-results" role="listbox" ref={listRef}>
           {nothing && <p className="search-empty">Nothing matches “{q}”.</p>}
