@@ -8,7 +8,7 @@ import { activeGoalIds, setMatches, withMatchViewOne } from '#services/matches'
 import { inList, positionFor, topPosition } from '#services/ordering'
 import { findInWs } from '#services/scoped'
 import { addHintStepValidator, requestHintValidator } from '#validators/hint'
-import { openTodosOf, todosList } from './todos_controller.js'
+import { openTodosOf, todosList } from '#services/todo_update'
 
 /**
  * "Help me start" on a to-do (designhandoff START-SMALL.md): the AI gives
