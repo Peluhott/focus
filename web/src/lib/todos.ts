@@ -18,34 +18,54 @@ export function useTodos() {
   return useQuery({ queryKey: todosKey, queryFn: () => fetchAll<Todo>('/todos'), select })
 }
 
+/** What a new to-do can start with (the add field's options). */
+export type NewTodo = {
+  tempId: number
+  title: string
+  notes?: string
+  date?: string | null
+  date_kind?: Todo['date_kind']
+  recurring?: boolean
+  /** Linked by hand to this active goal from the start. */
+  goal?: LinkTarget | null
+}
+
 export function useAddTodo() {
-  return useOptimisticMutation<Todo, { tempId: number; title: string }, Todo[]>({
+  return useOptimisticMutation<Todo, NewTodo, Todo[]>({
     scope: 'todos',
     queryKey: key,
-    mutationFn: ({ title }) => post<Todo>('/todos', { title }),
-    apply: (old, { tempId, title }) => [
+    mutationFn: ({ title, notes, date, date_kind, recurring, goal }) =>
+      post<Todo>('/todos', {
+        title,
+        ...(notes ? { notes } : {}),
+        ...(recurring ? { recurring: true } : date ? { date, date_kind: date_kind ?? 'soft' } : {}),
+        ...(goal ? { matched_goal_id: goal.id } : {}),
+      }),
+    apply: (old, { tempId, title, notes, date, date_kind, recurring, goal }) => [
       {
         id: tempId,
         title,
-        notes: '',
-        date: null,
-        date_kind: 'soft',
+        notes: notes ?? '',
+        date: recurring ? null : (date ?? null),
+        date_kind: !recurring && date ? (date_kind ?? 'soft') : 'soft',
         someday_at: null,
         position: '',
         done: false,
         done_at: null,
-        alignment_status: null,
+        alignment_status: goal ? 'aligned' : null,
         alignment_reason: null,
-        alignment_source: null,
-        matches: [],
-        match_level: 'none',
-        recurring: false,
+        alignment_source: goal ? 'manual' : null,
+        matches: goal ? [{ type: 'goal', id: goal.id, title: goal.title, confidence: null }] : [],
+        match_level: goal ? 'one' : 'none',
+        recurring: !!recurring,
         completion_count: 0,
         last_completed_at: null,
       },
       ...old,
     ],
     settle: (old, todo, { tempId }) => old.map((t) => (t.id === tempId ? todo : t)),
+    // A dated to-do shows on the calendar.
+    alsoInvalidate: (v) => (v.date && !v.recurring ? [['calendar']] : []),
   })
 }
 

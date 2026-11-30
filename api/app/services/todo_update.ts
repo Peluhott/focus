@@ -178,7 +178,7 @@ export async function updateTodo(workspace: Workspace, todoId: number, input: To
  * manual link and hands the to-do back to the AI. Returns whether a check
  * should be queued and the new goal links.
  */
-async function linkGoal(
+export async function linkGoal(
   ws: Workspace,
   todo: Todo,
   goalId: number | null,

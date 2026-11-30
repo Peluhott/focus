@@ -310,6 +310,36 @@ a:hover { color: var(--color-accent-800); }
 
 /* — to-dos (README §2) — */
 .quick-add { display: block; font-size: 16px; min-height: 44px; max-width: 720px; margin: 0 auto; }
+/* The add field and its options (date, repeat, notes, goal) for the new to-do. */
+.quick-add-wrap { max-width: 720px; margin: 0 auto var(--space-4); }
+.quick-add-row { display: flex; align-items: stretch; gap: 6px; }
+.quick-add-wrap .quick-add { flex: 1; min-width: 0; margin: 0; }
+.quick-add-options { width: 44px; height: auto; min-height: 44px; flex: none; color: var(--color-neutral-700); position: relative; }
+.quick-add-options[aria-expanded='true'] { color: var(--color-accent-700); border-color: var(--color-accent); }
+.quick-add-options.is-set::after {
+  content: ''; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px;
+  border-radius: 50%; background: var(--color-accent);
+}
+.new-todo-panel {
+  display: grid; gap: var(--space-2); margin-top: 6px; padding: 12px;
+  border: 1px solid var(--color-divider); border-radius: var(--radius-md); background: var(--color-surface);
+}
+.new-todo-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; }
+.new-todo-label { color: var(--color-neutral-700); }
+.new-todo-notes { min-height: 56px; }
+.new-todo-goal { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 260px; color: var(--color-neutral-700); }
+.new-todo-goal select { min-width: 0; }
+.new-todo-summary { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.new-todo-summary-items {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0;
+  padding: 4px 6px; border: 0; background: none; font: inherit; font-size: 13px; color: inherit;
+  text-align: left; cursor: pointer; border-radius: var(--radius-sm);
+}
+.new-todo-summary-items:hover { background: color-mix(in srgb, var(--color-text) 6%, transparent); }
+@media (max-width: 600px) {
+  .new-todo-goal { flex-basis: 100%; }
+  .new-todo-panel .push-right { margin-left: 0; flex: 1; }
+}
 .todo-list { display: flex; flex-direction: column; gap: 2px; margin: var(--space-4) auto 0; max-width: 720px; }
 .todo-row { padding: 6px 8px 6px 4px; border-radius: var(--radius-md); border-left: 3px solid transparent; }
 .todo-title { flex: 1; min-width: 0; font-size: 16px; line-height: 1.4; padding: 5px 2px; overflow-wrap: anywhere; }

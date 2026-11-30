@@ -11,6 +11,7 @@ import {
   FootprintsIcon,
   LinkIcon,
   RepeatIcon,
+  SlidersHorizontalIcon,
   TargetIcon,
   TrashIcon,
   WarningIcon,
@@ -38,6 +39,7 @@ import {
   useLogCompletion,
   useUndoCompletion,
   doneToday,
+  type NewTodo,
   useMoveTodo,
   useRecheckTodo,
   useReopenTodo,
@@ -45,7 +47,7 @@ import {
   useTodos,
   useUpdateTodo,
 } from '../lib/todos'
-import type { LinkTarget, Todo } from '../lib/types'
+import type { DateKind, LinkTarget, Todo } from '../lib/types'
 
 /** Catch up's open state lasts for the session (catch-up handoff: "acceptable"). */
 const TRAY_KEY = 'focus.catchUpOpen'
@@ -73,6 +75,9 @@ export default function Todos() {
   // Loaded here too, so completion toasts can tell when you reach a camp.
   useCompletionStats()
   const [draft, setDraft] = useState('')
+  // The new to-do's options (date, repeat, notes, goal), set before it's added.
+  const [draftOpts, setDraftOpts] = useState<DraftOptions>(NO_OPTIONS)
+  const [optionsOpen, setOptionsOpen] = useState(false)
   const [expanded, setExpanded] = useState<Record<number, boolean>>({})
   const addRef = useRef<HTMLInputElement>(null)
   const [trayOpen, setTrayOpen] = useState(() => sessionStorage.getItem(TRAY_KEY) === '1')
@@ -156,12 +161,26 @@ export default function Todos() {
     )
   }
 
+  function addDraft() {
+    const title = draft.trim()
+    if (!title) {
+      addRef.current?.focus()
+      return
+    }
+    const { date, date_kind, recurring, notes, goal } = draftOpts
+    const todo: NewTodo = { tempId: tempId(), title, notes: notes.trim(), recurring, goal }
+    if (!recurring && date) Object.assign(todo, { date, date_kind })
+    add.mutate(todo)
+    setDraft('')
+    setDraftOpts(NO_OPTIONS)
+    setOptionsOpen(false)
+    addRef.current?.focus()
+  }
+
   function onQuickAdd(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key !== 'Enter') return
-    const title = draft.trim()
-    if (!title) return
-    add.mutate({ tempId: tempId(), title })
-    setDraft('')
+    e.preventDefault()
+    addDraft()
   }
 
   return (
@@ -169,15 +188,49 @@ export default function Todos() {
       <h1 className="page-title centered">To-dos</h1>
       <p className="page-subtitle centered">One list, in the order you set.</p>
       <DoneToday />
-      <input
-        ref={addRef}
-        className="input quick-add"
-        placeholder="Add a to-do and press Enter"
-        aria-label="Add a to-do"
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={onQuickAdd}
-      />
+      <div className="quick-add-wrap">
+        <div className="quick-add-row">
+          <input
+            ref={addRef}
+            className="input quick-add"
+            placeholder="Add a to-do and press Enter"
+            aria-label="Add a to-do"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={onQuickAdd}
+          />
+          <button
+            type="button"
+            className={`btn btn-secondary btn-icon quick-add-options${hasOptions(draftOpts) ? ' is-set' : ''}`}
+            aria-label="Date, repeat and more"
+            title="Date, repeat and more"
+            aria-expanded={optionsOpen}
+            onClick={() => setOptionsOpen((o) => !o)}
+          >
+            <SlidersHorizontalIcon size={18} aria-hidden />
+          </button>
+        </div>
+        {optionsOpen ? (
+          <NewTodoOptions
+            opts={draftOpts}
+            setOpts={setDraftOpts}
+            today={today}
+            aiOn={aiOn}
+            canAdd={draft.trim() !== ''}
+            onAdd={addDraft}
+            onClose={() => setOptionsOpen(false)}
+          />
+        ) : (
+          hasOptions(draftOpts) && (
+            <OptionsSummary
+              opts={draftOpts}
+              today={today}
+              onEdit={() => setOptionsOpen(true)}
+              onClear={() => setDraftOpts(NO_OPTIONS)}
+            />
+          )
+        )}
+      </div>
       {isError && <p className="muted centered">Couldn't load your to-dos.</p>}
       {todos && (
         <>
@@ -233,6 +286,168 @@ export default function Todos() {
         onToggle={() => setSomedayOpen((o) => !o)}
       />
     </section>
+  )
+}
+
+type DraftOptions = {
+  date: string | null
+  date_kind: DateKind
+  recurring: boolean
+  notes: string
+  goal: LinkTarget | null
+}
+const NO_OPTIONS: DraftOptions = { date: null, date_kind: 'soft', recurring: false, notes: '', goal: null }
+const hasOptions = (o: DraftOptions) => !!o.date || o.recurring || o.notes.trim() !== '' || !!o.goal
+
+/**
+ * The add field's options: what a to-do's row panel sets (date and its
+ * kind, Repeat, notes, a goal link), chosen before it's added. Enter in
+ * the field or "Add to-do" adds it with them.
+ */
+function NewTodoOptions({
+  opts,
+  setOpts,
+  today,
+  aiOn,
+  canAdd,
+  onAdd,
+  onClose,
+}: {
+  opts: DraftOptions
+  setOpts: (fn: (o: DraftOptions) => DraftOptions) => void
+  today: string
+  aiOn: boolean
+  canAdd: boolean
+  onAdd: () => void
+  onClose: () => void
+}) {
+  const { data: goals } = useGoals()
+  const targets = activeOf(goals)
+  // A chosen date shows as a line; "Change" brings the picker back.
+  const [picking, setPicking] = useState(false)
+  const set = (patch: Partial<DraftOptions>) => setOpts((o) => ({ ...o, ...patch }))
+  return (
+    <div className="new-todo-panel" role="group" aria-label="New to-do options">
+      {!opts.recurring &&
+        (opts.date && !picking ? (
+          <div className="new-todo-line">
+            <span className="new-todo-label">Date</span>
+            <DateMarker date={opts.date} kind={opts.date_kind} today={today} />
+            <button type="button" className="btn btn-ghost" onClick={() => setPicking(true)}>
+              Change
+            </button>
+            <button type="button" className="btn btn-ghost muted" onClick={() => set({ date: null, date_kind: 'soft' })}>
+              No date
+            </button>
+          </div>
+        ) : (
+          <DatePicker
+            variant="panel"
+            today={today}
+            kind={opts.date_kind}
+            onPick={(date, kind) => {
+              set({ date, date_kind: kind })
+              setPicking(false)
+            }}
+            onKind={opts.date ? (kind) => set({ date_kind: kind }) : undefined}
+            onClear={
+              opts.date
+                ? () => {
+                    set({ date: null, date_kind: 'soft' })
+                    setPicking(false)
+                  }
+                : undefined
+            }
+            onClose={() => (picking ? setPicking(false) : onClose())}
+          />
+        ))}
+      <textarea
+        className="input new-todo-notes"
+        placeholder="Notes"
+        aria-label="Notes"
+        value={opts.notes}
+        onChange={(e) => set({ notes: e.target.value })}
+      />
+      <div className="row-panel-actions">
+        <label className="repeat-toggle">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={opts.recurring}
+            onChange={(e) => set({ recurring: e.target.checked })}
+          />
+          <RepeatIcon size={16} aria-hidden />
+          Repeat
+        </label>
+        {aiOn && targets.length > 0 && (
+          <label className="new-todo-goal">
+            <LinkIcon size={16} aria-hidden />
+            <select
+              className="input"
+              aria-label="Link to a goal"
+              value={opts.goal?.id ?? ''}
+              onChange={(e) => {
+                const goal = targets.find((g) => g.id === Number(e.target.value))
+                set({ goal: goal ? { id: goal.id, title: goal.title } : null })
+              }}
+            >
+              <option value="">No goal (the AI picks)</option>
+              {targets.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <button type="button" className="btn btn-primary push-right" disabled={!canAdd} onClick={onAdd}>
+          Add to-do
+        </button>
+      </div>
+      {opts.recurring && (
+        <p className="repeat-note">
+          Stays on the list. Each check-off logs one completion. Repeating to-dos have no date, so they
+          don't appear on the calendar.
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** The options chosen for the next to-do, while their panel is closed. */
+function OptionsSummary({
+  opts,
+  today,
+  onEdit,
+  onClear,
+}: {
+  opts: DraftOptions
+  today: string
+  onEdit: () => void
+  onClear: () => void
+}) {
+  return (
+    <div className="new-todo-summary">
+      <button type="button" className="new-todo-summary-items" onClick={onEdit} aria-label="Change the options">
+        {opts.recurring && (
+          <span className="meta-icon">
+            <RepeatIcon size={14} aria-hidden />
+            Repeats
+          </span>
+        )}
+        {!opts.recurring && opts.date && <DateMarker date={opts.date} kind={opts.date_kind} today={today} />}
+        {opts.goal && (
+          <span className="tag tag-accent align-chip">
+            <TargetIcon aria-hidden />
+            <span className="align-chip-name">{opts.goal.title}</span>
+          </span>
+        )}
+        {opts.notes.trim() && <span className="muted">Notes</span>}
+      </button>
+      <button type="button" className="btn btn-ghost muted" onClick={onClear}>
+        Clear
+      </button>
+    </div>
   )
 }
 

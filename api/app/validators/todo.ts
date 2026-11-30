@@ -20,6 +20,8 @@ export const createTodoValidator = vine.compile(
     date: isoDate().nullable().optional(),
     date_kind: vine.enum(DATE_KINDS).optional(),
     recurring: vine.boolean().optional(),
+    /** Link it to an active goal by hand right away (as "Link to…" does). */
+    matched_goal_id: vine.number().withoutDecimals().positive().optional(),
   })
 )
 

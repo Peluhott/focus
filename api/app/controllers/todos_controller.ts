@@ -6,7 +6,7 @@ import { setMatches, withMatchView, withMatchViewOne } from '#services/matches'
 import { inList, topPosition } from '#services/ordering'
 import { paginateByPosition } from '#services/paginate'
 import { findInWs, inWs } from '#services/scoped'
-import { markPending, openTodosOf, todosList, updateTodo } from '#services/todo_update'
+import { linkGoal, markPending, openTodosOf, todosList, updateTodo } from '#services/todo_update'
 import { createTodoValidator, listTodosValidator, updateTodoValidator } from '#validators/todo'
 
 /** The to-do with its goal links (`matches`, `match_level`). Goals only. */
@@ -38,23 +38,28 @@ export default class TodosController {
    */
   async store({ request, response, workspace }: HttpContext) {
     const input = await request.validateUsing(createTodoValidator)
-    const check = await aiActive(workspace.id)
-    const todo = await inList(todosList(workspace), async (trx) =>
-      Todo.create(
-        {
-          workspaceId: workspace.id,
-          title: input.title,
-          notes: input.notes ?? '',
-          date: input.recurring ? null : (input.date ?? null),
-          dateKind: !input.recurring && input.date ? (input.date_kind ?? 'soft') : 'soft',
-          recurring: input.recurring ?? false,
-          position: await topPosition(openTodosOf(workspace), trx),
-          done: false,
-          alignmentStatus: check ? 'pending' : null,
-        },
-        { client: trx }
-      )
-    )
+    const ai = await aiActive(workspace.id)
+    const linked = input.matched_goal_id !== undefined
+    // A to-do linked by hand when it's made is never checked by the AI.
+    const check = ai && !linked
+    const todo = await inList(todosList(workspace), async (trx) => {
+      const row = new Todo().useTransaction(trx)
+      row.merge({
+        workspaceId: workspace.id,
+        title: input.title,
+        notes: input.notes ?? '',
+        date: input.recurring ? null : (input.date ?? null),
+        dateKind: !input.recurring && input.date ? (input.date_kind ?? 'soft') : 'soft',
+        recurring: input.recurring ?? false,
+        position: await topPosition(openTodosOf(workspace), trx),
+        done: false,
+        alignmentStatus: check ? 'pending' : null,
+      })
+      const link = linked ? await linkGoal(workspace, row, input.matched_goal_id!, ai, trx) : null
+      await row.save()
+      if (link) await setMatches(row.id, link.goals, trx)
+      return row
+    })
     if (check) await queueTodoCheck(todo.id)
     await todo.refresh()
     return response.created(await view(todo))
