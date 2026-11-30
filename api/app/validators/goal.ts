@@ -22,6 +22,13 @@ export const updateGoalValidator = vine.compile(
   })
 )
 
+export const archiveGoalValidator = vine.compile(
+  vine.object({
+    /** Leave the to-dos linked only to this goal (the caller deletes them). */
+    keep_todos: vine.boolean().optional(),
+  })
+)
+
 export const createSubGoalValidator = vine.compile(
   vine.object({
     title: vine.string().trim().minLength(1).maxLength(300),

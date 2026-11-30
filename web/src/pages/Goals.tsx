@@ -24,7 +24,9 @@ import SortableList from '../components/SortableList'
 import { useDismiss } from '../lib/dom'
 import {
   activeOf,
+  archiveKey,
   useAddSubGoal,
+  useArchiveGoal,
   useCreateGoal,
   useDeleteGoal,
   useDeleteSubGoal,
@@ -43,7 +45,7 @@ import { useProjects } from '../lib/projects'
 import { useAiOn } from '../lib/settings'
 import { useCompletionStats } from '../lib/stats'
 import { suggestionsKey, useSuggestions } from '../lib/suggestions'
-import { useToast } from '../lib/toast'
+import { undoKey, useToast } from '../lib/toast'
 import { useTodos } from '../lib/todos'
 import type { Goal, Project, SubGoal, Todo } from '../lib/types'
 import { useCurrentWorkspaceInfo } from '../lib/workspaces'
@@ -68,6 +70,7 @@ export default function Goals() {
   const setLimit = useSetFocusLimit()
   const setStatus = useSetGoalStatus()
   const deleteGoal = useDeleteGoal()
+  const archiveGoal = useArchiveGoal()
   const snapshot = useLimitSnapshot()
   const toast = useToast()
   const { data: stats } = useCompletionStats()
@@ -150,11 +153,13 @@ export default function Goals() {
   }
 
   function changeStatus(goal: Goal, action: 'complete' | 'archive') {
+    // Archiving takes the goal's own to-dos with it, on its own Undo.
+    if (action === 'archive') return archiveGoal(goal)
     setStatus.mutate(
       { id: goal.id, action },
       { onSuccess: action === 'complete' ? watchSuggestionRun : undefined }
     )
-    toast(action === 'complete' ? 'Goal completed' : 'Goal archived', () => {
+    toast('Goal completed', () => {
       const now = snapshot()
       if (now.active >= now.limit) {
         toast("Can't undo: you're at your limit.")
@@ -302,7 +307,10 @@ export default function Goals() {
                     className="btn btn-ghost"
                     disabled={atLimit}
                     title={atLimit ? "You're at your limit" : undefined}
-                    onClick={() => setStatus.mutate({ id: goal.id, action: 'restore' })}
+                    onClick={() =>
+                      // Right after archiving, Restore is the Undo (its to-dos come back too).
+                      undoKey(archiveKey(goal.id)) || setStatus.mutate({ id: goal.id, action: 'restore' })
+                    }
                   >
                     <ArrowCounterClockwiseIcon size={16} aria-hidden />
                     Restore

@@ -43,6 +43,22 @@ export function useHiddenVersion() {
   return useSyncExternalStore(subscribe, () => version)
 }
 
+/**
+ * Hide items now because a waiting change will delete them (a goal's
+ * to-dos going with it). Returns `show` to bring them back (Undo) or to
+ * drop the hiding once they're gone from the caches.
+ */
+export function hideItems(kind: DeleteKind, ids: number[]): () => void {
+  const tags = ids.map((id) => `${kind}:${id}`).filter((t) => !hidden.has(t))
+  if (tags.length === 0) return () => {}
+  for (const t of tags) hidden.add(t)
+  bump()
+  return () => {
+    for (const t of tags) hidden.delete(t)
+    bump()
+  }
+}
+
 type Snapshot = { key: QueryKey; index: number; item: unknown }
 
 /** Where the item sits in every cache matching `prefix` (arrays, or `{ data: [] }`). */

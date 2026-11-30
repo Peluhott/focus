@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react'
  * - Deletes stack: a delete while a delete toast shows joins it, and the
  *   timer restarts. The real DELETEs go out when the toast ends.
  * - Any other toast replaces whatever shows. A delete batch it replaces
- *   is committed first.
+ *   is committed first, and so is a toast's own waiting change (`commit`).
  * - 10 s when there's an Undo, 5 s otherwise. Hovering pauses the timer.
  */
 export type DeleteItem = {
@@ -30,6 +30,10 @@ export type ToastState =
       /** A second, quieter line (e.g. "It’s in Someday if you ever want it back."). */
       sub?: string
       undo?: () => void
+      /** A change that waits on the Undo: sent when the toast ends, dropped by Undo. */
+      commit?: () => Promise<unknown>
+      /** Names the waiting change for `flushDeletes` (e.g. "goal:12"). */
+      key?: string
       duration: number
       paused: boolean
     }
@@ -61,7 +65,14 @@ function expire() {
   window.clearTimeout(timer)
   const current = state
   emit(null)
-  if (current?.kind === 'delete') commitItems(current.items)
+  settle(current)
+}
+
+/** Send what the toast that's leaving was holding back. */
+function settle(current: ToastState | null): Promise<void> {
+  if (current?.kind === 'delete') return commitItems(current.items)
+  if (current?.kind === 'info' && current.commit) return current.commit().then(() => undefined)
+  return Promise.resolve()
 }
 
 /** Send the real deletes. A failure puts the item back and says so. */
@@ -82,6 +93,9 @@ function commitItems(items: DeleteItem[]): Promise<void> {
 
 export type ToastOptions = {
   sub?: string
+  /** A change held back until the toast ends (Undo drops it). It handles its own errors. */
+  commit?: () => Promise<unknown>
+  key?: string
   /** Overrides the default (10 s with Undo, 5 s without). */
   duration?: number
 }
@@ -90,16 +104,28 @@ export type ToastOptions = {
 export function showToast(message: string, undo?: () => void, opts: ToastOptions = {}) {
   const current = state
   const duration = opts.duration ?? (undo ? UNDO_MS : INFO_MS)
-  emit({ kind: 'info', id: nextId++, message, sub: opts.sub, undo, duration, paused: false })
+  emit({
+    kind: 'info',
+    id: nextId++,
+    message,
+    sub: opts.sub,
+    undo,
+    commit: opts.commit,
+    key: opts.key,
+    duration,
+    paused: false,
+  })
   startTimer(duration)
-  if (current?.kind === 'delete') commitItems(current.items)
+  void settle(current)
 }
 
 /** A delete with Undo: joins the delete toast that's showing, or starts one. */
 export function showDeleteToast(item: DeleteItem) {
-  const items = state?.kind === 'delete' ? state.items.filter((i) => i.key !== item.key) : []
+  const current = state
+  const items = current?.kind === 'delete' ? current.items.filter((i) => i.key !== item.key) : []
   emit({ kind: 'delete', id: nextId++, items: [...items, item], duration: UNDO_MS, paused: false })
   startTimer(UNDO_MS)
+  if (current?.kind === 'info') void settle(current)
 }
 
 /** Undo (or Undo all): restores the batch in reverse order of deletion. */
@@ -118,6 +144,12 @@ export function runUndo() {
     }
   }
   return true
+}
+
+/** Undo the waiting change named `key`, if its toast still shows. */
+export function undoKey(key: string) {
+  if (state?.kind !== 'info' || state.key !== key) return false
+  return runUndo()
 }
 
 /** Does the toast showing offer Undo (for ⌘Z)? */
@@ -147,6 +179,12 @@ export function dismissToast() {
  * limit). With `match`, only those items; the rest keep their Undo.
  */
 export function flushDeletes(match?: (key: string) => boolean): Promise<void> {
+  if (state?.kind === 'info' && state.commit && (!match || match(state.key ?? ''))) {
+    const current = state
+    window.clearTimeout(timer)
+    emit(null)
+    return settle(current)
+  }
   if (state?.kind !== 'delete') return Promise.resolve()
   const now = match ? state.items.filter((i) => match(i.key)) : state.items
   if (now.length === 0) return Promise.resolve()

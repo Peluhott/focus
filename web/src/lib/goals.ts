@@ -1,12 +1,14 @@
 import { useCallback } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { del, fetchAll, patch, post } from './api'
-import { deferDelete, flushPendingDeletes, isHidden, useHiddenVersion } from './pendingDeletes'
+import { deferDelete, flushPendingDeletes, hideItems, isHidden, useHiddenVersion } from './pendingDeletes'
 import { expectRecheck } from './recheckWatch'
 import { rootClient } from './queryClient'
 import { reorder, useOptimisticMutation } from './optimistic'
 import { projectsRootKey } from './projects'
-import type { Goal, GoalStatus, Placement, Settings, SubGoal, WorkspaceInfo } from './types'
+import { showToast } from './toast'
+import { somedayKey, todosKey } from './todos'
+import type { Goal, GoalStatus, Placement, Settings, SubGoal, Todo, WorkspaceInfo } from './types'
 import { useWorkspace } from './workspace'
 import { patchWorkspaceInList, useCurrentWorkspaceInfo, workspacesKey } from './workspaces'
 
@@ -98,7 +100,8 @@ export function useSetGoalStatus() {
     queryKey: key,
     mutationFn: async ({ id, action }) => {
       if (action === 'restore') await flushPendingDeletes('goal')
-      return post<Goal>(`/goals/${id}/${action}`)
+      // The web deletes an archived goal's to-dos itself, when its Undo ends.
+      return post<Goal>(`/goals/${id}/${action}`, action === 'archive' ? { keep_todos: true } : undefined)
     },
     apply: (old, { id, action }) => {
       const goal = old.find((g) => g.id === id)
@@ -111,10 +114,42 @@ export function useSetGoalStatus() {
   })
 }
 
-/** Delete with Undo (UNDO.md): gone now, sent when the toast ends. */
+/**
+ * The open to-dos that go with an active goal when it's archived or
+ * deleted: linked to it and to no other active goal (the server's rule,
+ * services/goal_todos.ts), from the list and Someday caches.
+ */
+function soleTodosOf(qc: QueryClient, goalId: number) {
+  const lists = [qc.getQueryData<Todo[]>(todosKey), qc.getQueryData<Todo[]>(somedayKey)]
+  return lists
+    .flatMap((l) => l ?? [])
+    .filter((t) => !t.done && t.matches.length === 1 && t.matches[0].id === goalId)
+    .map((t) => t.id)
+}
+
+/** Take deleted to-dos out of the caches that list them. */
+function dropTodos(qc: QueryClient, ids: number[]) {
+  if (ids.length === 0) return
+  const gone = new Set(ids)
+  for (const k of [todosKey, somedayKey]) {
+    qc.setQueryData<Todo[]>(k, (old) => old?.filter((t) => !gone.has(t.id)))
+  }
+  qc.invalidateQueries({ queryKey: ['calendar'] })
+}
+
+const todosNote = (n: number) =>
+  n === 0 ? undefined : `${n} ${n === 1 ? 'to-do' : 'to-dos'} linked only to it went with it.`
+
+/**
+ * Delete with Undo (UNDO.md): gone now, sent when the toast ends. An
+ * active goal's to-dos linked only to it go too (the server deletes them
+ * with it); they're hidden while the Undo waits.
+ */
 export function useDeleteGoal() {
   const qc = useQueryClient()
-  return (goal: Goal) =>
+  return (goal: Goal) => {
+    const ids = goal.status === 'active' ? soleTodosOf(qc, goal.id) : []
+    const show = hideItems('todo', ids)
     deferDelete(qc, {
       kind: 'goal',
       id: goal.id,
@@ -122,11 +157,85 @@ export function useDeleteGoal() {
       lists: [goalsKey],
       commit: () => del(`/goals/${goal.id}`),
       afterCommit: () => {
+        dropTodos(qc, ids)
+        show()
         if (goal.status === 'active') expectRecheck()
         qc.invalidateQueries({ queryKey: projectsRootKey })
-        qc.invalidateQueries({ queryKey: ['todos'] })
+        qc.invalidateQueries({ queryKey: todosKey })
+        qc.invalidateQueries({ queryKey: somedayKey })
       },
+      afterUndo: show,
     })
+  }
+}
+
+/** The key of an archive's waiting to-do deletes (Restore in the archive undoes it). */
+export const archiveKey = (goalId: number) => `archive:${goalId}`
+
+/**
+ * Archive with Undo. The goal is archived at once; its to-dos linked only
+ * to it are hidden now and deleted when the toast ends. Undo restores the
+ * goal (if there's room under the limit) and brings them back.
+ */
+export function useArchiveGoal() {
+  const qc = useQueryClient()
+  const setStatus = useSetGoalStatus()
+  const snapshot = useLimitSnapshot()
+  return (goal: Goal) => {
+    const ids = new Set(soleTodosOf(qc, goal.id))
+    const shows = [hideItems('todo', [...ids])]
+    const showAll = () => shows.forEach((s) => s())
+    let state: 'waiting' | 'undone' | 'sent' = 'waiting'
+    // The server also lists the ones this tab hasn't loaded (Someday).
+    const archived = setStatus
+      .mutateAsync({ id: goal.id, action: 'archive' })
+      .then((res) => {
+        const more = ((res as { sole_todo_ids?: number[] }).sole_todo_ids ?? []).filter((id) => !ids.has(id))
+        more.forEach((id) => ids.add(id))
+        if (state === 'waiting') shows.push(hideItems('todo', more))
+        return true
+      })
+      .catch(() => false)
+
+    async function commit() {
+      if (state !== 'waiting') return
+      state = 'sent'
+      if (!(await archived)) {
+        showAll()
+        return
+      }
+      const results = await Promise.allSettled([...ids].map((id) => del(`/todos/${id}`)))
+      dropTodos(
+        qc,
+        [...ids].filter((_, i) => results[i].status === 'fulfilled')
+      )
+      showAll()
+      if (results.some((r) => r.status === 'rejected')) {
+        qc.invalidateQueries({ queryKey: todosKey })
+        showToast("Couldn't remove some of its to-dos.")
+      }
+    }
+
+    function undo() {
+      const now = snapshot()
+      if (now.active >= now.limit) {
+        // The goal stays archived, so its to-dos still go.
+        void commit()
+        showToast("Can't undo: you're at your limit.")
+        return
+      }
+      if (state !== 'waiting') return
+      state = 'undone'
+      showAll()
+      setStatus.mutate({ id: goal.id, action: 'restore' })
+    }
+
+    showToast('Goal archived', undo, {
+      sub: todosNote(ids.size),
+      commit,
+      key: archiveKey(goal.id),
+    })
+  }
 }
 
 // — sub-goals: edited inside the goals cache —

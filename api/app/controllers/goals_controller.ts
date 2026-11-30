@@ -7,8 +7,14 @@ import { assertCanActivate } from '#services/goal_limit'
 import { findInWs, inWs } from '#services/scoped'
 import { bottomPosition, inList, positionFor, wantsMove } from '#services/ordering'
 import { startSuggestionRun } from '#services/suggestions/triggers'
+import { deleteTodos, soleTodoIds } from '#services/goal_todos'
 import { paginateByPosition } from '#services/paginate'
-import { createGoalValidator, listGoalsValidator, updateGoalValidator } from '#validators/goal'
+import {
+  archiveGoalValidator,
+  createGoalValidator,
+  listGoalsValidator,
+  updateGoalValidator,
+} from '#validators/goal'
 
 /** A workspace's active goals, the list that drag-and-drop orders and the limit counts. */
 export const activeGoalsOf = (ws: Workspace) => () => inWs(Goal, ws).where('status', 'active')
@@ -104,12 +110,21 @@ export default class GoalsController {
     return { ...viewGoal(await loadGoal(workspace, goal.id)), suggestion_run_id: suggestionRunId }
   }
 
-  async archive({ params, workspace }: HttpContext) {
+  /**
+   * POST /goals/:id/archive. The open to-dos linked only to this goal go
+   * with it (deleted). With keep_todos: true they stay and their ids come
+   * back in sole_todo_ids, for a caller that deletes them itself (the web
+   * app does, when its Undo window ends). Either way sole_todo_ids lists them.
+   */
+  async archive({ params, request, workspace }: HttpContext) {
+    const { keep_todos: keep } = await request.validateUsing(archiveGoalValidator)
     const goal = await findInWs(Goal, workspace, params.id)
+    const ids = await soleTodoIds(goal)
+    if (!keep) await deleteTodos(ids)
     goal.status = 'archived'
     goal.completedAt = null
     await goal.save()
-    return viewGoal(await loadGoal(workspace, goal.id))
+    return { ...viewGoal(await loadGoal(workspace, goal.id)), sole_todo_ids: ids }
   }
 
   /** POST /goals/:id/restore: back to active at the bottom, same limit check. */
@@ -126,9 +141,13 @@ export default class GoalsController {
     return viewGoal(await loadGoal(workspace, params.id))
   }
 
-  /** DELETE /goals/:id: sub-goals go with it; linked projects keep going, unlinked. */
+  /**
+   * DELETE /goals/:id: sub-goals go with it, and so do the open to-dos
+   * linked only to it (when it's active); linked projects keep going, unlinked.
+   */
   async destroy({ params, response, workspace }: HttpContext) {
     const goal = await findInWs(Goal, workspace, params.id)
+    await deleteTodos(await soleTodoIds(goal))
     await goal.delete()
     return response.noContent()
   }
