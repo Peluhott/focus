@@ -320,6 +320,10 @@ a:hover { color: var(--color-accent-800); }
   content: ''; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px;
   border-radius: 50%; background: var(--color-accent);
 }
+/* Filter by goal, above the list. */
+.todo-filter { display: flex; justify-content: flex-end; max-width: 720px; margin: calc(var(--space-2) * -1) auto var(--space-2); }
+.todo-filter-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; color: var(--color-neutral-700); }
+.todo-filter-label select { width: auto; max-width: 260px; min-width: 0; }
 .new-todo-panel {
   display: grid; gap: var(--space-2); margin-top: 6px; padding: 12px;
   border: 1px solid var(--color-divider); border-radius: var(--radius-md); background: var(--color-surface);

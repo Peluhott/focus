@@ -8,6 +8,7 @@ import {
   CheckIcon,
   DotsThreeIcon,
   EyeSlashIcon,
+  FunnelSimpleIcon,
   FootprintsIcon,
   LinkIcon,
   RepeatIcon,
@@ -104,6 +105,13 @@ export default function Todos() {
   const all = todos ?? []
   const catchUp = all.filter((t) => inCatchUp(t, today))
   const listed = all.filter((t) => !inCatchUp(t, today))
+  // Filter by goal ("all" by default). A goal that's no longer active falls back to all.
+  const { data: goals } = useGoals()
+  const activeGoals = activeOf(goals)
+  const [goalFilter, setGoalFilter] = useState<GoalFilter>('all')
+  const filter: GoalFilter =
+    typeof goalFilter === 'number' && !activeGoals.some((g) => g.id === goalFilter) ? 'all' : goalFilter
+  const shown = listed.filter((t) => matchesFilter(t, filter))
   useFocusTarget(
     !!todos,
     (id) => setExpanded((s) => ({ ...s, [id]: true })),
@@ -125,12 +133,12 @@ export default function Todos() {
   // reorders on its own. Catch up's to-dos are in none of them, but they
   // keep their hidden place in the order (`others`).
   const setAsideIds = new Set(
-    aiOn ? listed.filter((t) => t.alignment_status === 'unaligned').map((t) => t.id) : []
+    aiOn ? shown.filter((t) => t.alignment_status === 'unaligned').map((t) => t.id) : []
   )
-  const rest = listed.filter((t) => !setAsideIds.has(t.id))
+  const rest = shown.filter((t) => !setAsideIds.has(t.id))
   const recurring = rest.filter((t) => t.recurring)
   const oneTime = rest.filter((t) => !t.recurring)
-  const setAside = listed.filter((t) => setAsideIds.has(t.id))
+  const setAside = shown.filter((t) => setAsideIds.has(t.id))
   const others = (group: Todo[]) => all.filter((t) => !group.includes(t))
 
   function renderGroup(items: Todo[], others: Todo[], className: string) {
@@ -231,6 +239,31 @@ export default function Todos() {
           )
         )}
       </div>
+      {aiOn && activeGoals.length > 0 && (
+        <div className="todo-filter">
+          <label className="todo-filter-label">
+            <FunnelSimpleIcon size={16} aria-hidden />
+            <span>Show</span>
+            <select
+              className="input"
+              aria-label="Filter to-dos by goal"
+              value={String(filter)}
+              onChange={(e) => {
+                const v = e.target.value
+                setGoalFilter(v === 'all' || v === 'none' ? v : Number(v))
+              }}
+            >
+              <option value="all">All goals</option>
+              {activeGoals.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.title}
+                </option>
+              ))}
+              <option value="none">No goal</option>
+            </select>
+          </label>
+        </div>
+      )}
       {isError && <p className="muted centered">Couldn't load your to-dos.</p>}
       {todos && (
         <>
@@ -269,6 +302,11 @@ export default function Todos() {
         </>
       )}
       {!isPending && todos && listed.length === 0 && <p className="empty muted centered">Nothing on the list.</p>}
+      {!isPending && todos && listed.length > 0 && shown.length === 0 && (
+        <p className="empty muted centered">
+          {filter === 'none' ? 'Every to-do here is linked to a goal.' : 'No to-dos for this goal.'}
+        </p>
+      )}
       {todos && (
         <CatchUp
           items={catchUp}
@@ -288,6 +326,12 @@ export default function Todos() {
     </section>
   )
 }
+
+/** The goal filter: every to-do, one goal's, or those linked to none. */
+type GoalFilter = 'all' | 'none' | number
+
+const matchesFilter = (t: Todo, f: GoalFilter) =>
+  f === 'all' ? true : f === 'none' ? t.matches.length === 0 : t.matches.some((m) => m.id === f)
 
 type DraftOptions = {
   date: string | null
