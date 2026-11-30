@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -12,7 +12,6 @@ import {
   FootprintsIcon,
   LinkIcon,
   RepeatIcon,
-  SlidersHorizontalIcon,
   TargetIcon,
   TrashIcon,
   WarningIcon,
@@ -27,6 +26,7 @@ import SortableList from '../components/SortableList'
 import { completionToast, milestoneSentence } from '../lib/climb'
 import { hardLabel, isPast, pastLabel, softLabel, useToday } from '../lib/dates'
 import { activeOf, useGoals } from '../lib/goals'
+import { useDismiss } from '../lib/dom'
 import { useAiOn } from '../lib/settings'
 import { isTemp, tempId } from '../lib/optimistic'
 import { bumpDoneToday, statsKey, useCompletionStats, useDoneTodayCount, type CompletionStats } from '../lib/stats'
@@ -79,6 +79,9 @@ export default function Todos() {
   // The new to-do's options (date, repeat, notes, goal), set before it's added.
   const [draftOpts, setDraftOpts] = useState<DraftOptions>(NO_OPTIONS)
   const [optionsOpen, setOptionsOpen] = useState(false)
+  const composeRef = useRef<HTMLDivElement>(null)
+  const closeOptions = useCallback(() => setOptionsOpen(false), [])
+  useDismiss(optionsOpen, composeRef, closeOptions)
   const [expanded, setExpanded] = useState<Record<number, boolean>>({})
   const addRef = useRef<HTMLInputElement>(null)
   const [trayOpen, setTrayOpen] = useState(() => sessionStorage.getItem(TRAY_KEY) === '1')
@@ -181,7 +184,7 @@ export default function Todos() {
     add.mutate(todo)
     setDraft('')
     setDraftOpts(NO_OPTIONS)
-    setOptionsOpen(false)
+    // Focus stays in the field, so the options stay open for the next one.
     addRef.current?.focus()
   }
 
@@ -196,27 +199,52 @@ export default function Todos() {
       <h1 className="page-title centered">To-dos</h1>
       <p className="page-subtitle centered">One list, in the order you set.</p>
       <DoneToday />
-      <div className="quick-add-wrap">
+      <div
+        className="quick-add-wrap"
+        ref={composeRef}
+        onBlur={(e) => {
+          // Tabbing out of the add field and its options closes them.
+          const next = e.relatedTarget as Node | null
+          if (next && !composeRef.current?.contains(next)) setOptionsOpen(false)
+        }}
+      >
         <div className="quick-add-row">
           <input
             ref={addRef}
             className="input quick-add"
             placeholder="Add a to-do and press Enter"
             aria-label="Add a to-do"
+            aria-expanded={optionsOpen}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onQuickAdd}
+            // The options show as soon as you're in the field.
+            onFocus={() => setOptionsOpen(true)}
+            onClick={() => setOptionsOpen(true)}
           />
-          <button
-            type="button"
-            className={`btn btn-secondary btn-icon quick-add-options${hasOptions(draftOpts) ? ' is-set' : ''}`}
-            aria-label="Date, repeat and more"
-            title="Date, repeat and more"
-            aria-expanded={optionsOpen}
-            onClick={() => setOptionsOpen((o) => !o)}
-          >
-            <SlidersHorizontalIcon size={18} aria-hidden />
-          </button>
+          {aiOn && activeGoals.length > 0 && (
+            <label className="todo-filter" onPointerDown={() => setOptionsOpen(false)}>
+              <FunnelSimpleIcon size={16} aria-hidden />
+              <select
+                className="input"
+                aria-label="Filter to-dos by goal"
+                value={String(filter)}
+                onFocus={() => setOptionsOpen(false)}
+                onChange={(e) => {
+                  const v = e.target.value
+                  setGoalFilter(v === 'all' || v === 'none' ? v : Number(v))
+                }}
+              >
+                <option value="all">All goals</option>
+                {activeGoals.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.title}
+                  </option>
+                ))}
+                <option value="none">No goal</option>
+              </select>
+            </label>
+          )}
         </div>
         {optionsOpen ? (
           <NewTodoOptions
@@ -233,37 +261,15 @@ export default function Todos() {
             <OptionsSummary
               opts={draftOpts}
               today={today}
-              onEdit={() => setOptionsOpen(true)}
+              onEdit={() => {
+                setOptionsOpen(true)
+                addRef.current?.focus()
+              }}
               onClear={() => setDraftOpts(NO_OPTIONS)}
             />
           )
         )}
       </div>
-      {aiOn && activeGoals.length > 0 && (
-        <div className="todo-filter">
-          <label className="todo-filter-label">
-            <FunnelSimpleIcon size={16} aria-hidden />
-            <span>Show</span>
-            <select
-              className="input"
-              aria-label="Filter to-dos by goal"
-              value={String(filter)}
-              onChange={(e) => {
-                const v = e.target.value
-                setGoalFilter(v === 'all' || v === 'none' ? v : Number(v))
-              }}
-            >
-              <option value="all">All goals</option>
-              {activeGoals.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-              <option value="none">No goal</option>
-            </select>
-          </label>
-        </div>
-      )}
       {isError && <p className="muted centered">Couldn't load your to-dos.</p>}
       {todos && (
         <>
