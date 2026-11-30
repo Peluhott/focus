@@ -318,6 +318,13 @@ a:hover { color: var(--color-accent-800); }
 .todo-main .drag-handle { margin-top: 4px; }
 .todo-main .repeat-icon { margin-top: 8px; flex: none; }
 .todo-main .tag, .todo-main .tally { margin-top: 5px; }
+/* Title + marks: the title keeps at least ~12rem; when the marks don't fit
+   beside it they wrap under it (phones), rather than squeezing it. */
+.todo-body { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 10px; }
+.todo-body > .todo-title { flex: 1 1 12rem; }
+.todo-meta { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 10px; min-width: 0; max-width: 100%; }
+.todo-meta .date-mark { margin-top: 6px; }
+.todo-meta .retry-link { margin-top: 3px; }
 
 /* Completing a to-do (TODO-COMPLETE.md): +1 rises, the title is struck,
    the row folds away. */
@@ -413,6 +420,13 @@ a:hover { color: var(--color-accent-800); }
 /* 2+ goals: the badges sit on their own line, lined up with the title. */
 .match-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 4px 60px; }
 .match-line .align-chip { max-width: 200px; }
+/* Phones: less indent under the row, so the reason, badges and panel keep their width. */
+@media (max-width: 600px) {
+  .todo-row { padding-right: 4px; }
+  .row-main { gap: 8px; }
+  .match-line, .flag-line, .row-panel { padding-left: 30px; }
+  .align-chip, .match-line .align-chip { max-width: 100%; }
+}
 /* A hard deadline that has passed stays in place with an amber edge. After
    the tints, so the amber edge wins over red and green (the tints stay). */
 .todo-row.is-carried { border-left-color: var(--color-amber); }
@@ -535,6 +549,7 @@ a:hover { color: var(--color-accent-800); }
   max-height: 210px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
 }
 .goal-todo { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; line-height: 1.4; }
+.goal-todo > span { min-width: 0; overflow-wrap: anywhere; }
 .goal-todo svg { flex: none; width: 14px; height: 14px; margin-top: 4px; color: var(--color-neutral-600); }
 .goal-slot { display: grid; gap: 15px; align-content: start; }
 .goal-slot-label { font-size: 18px; font-style: italic; color: var(--color-neutral-700); }

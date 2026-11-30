@@ -424,6 +424,9 @@ function TodoRow({
     </>
   )
 
+  const hasMeta =
+    recurring || (!multiMatch && !!badges) || status === 'error' || (!!todo.date && !recurring)
+
   /** Delete now; the toast's Undo puts it back where it was (UNDO.md). */
   const onDelete = () => remove(todo)
 
@@ -526,6 +529,10 @@ function TodoRow({
             <title>Repeats</title>
           </RepeatIcon>
         )}
+        {/* Title and its marks (tally, goal chips, date). When they don't fit
+            beside the title (phones), the marks wrap to a line under it
+            instead of squeezing the title into a narrow column. */}
+        <div className="todo-body">
         {phase ? (
           <span className="todo-title is-struck">
             <span className="struck-text">{todo.title}</span>
@@ -540,6 +547,8 @@ function TodoRow({
             onCommit={(title) => update.mutate({ id: todo.id, patch: { title: title.trim() } })}
           />
         )}
+        {hasMeta && (
+        <div className="todo-meta">
         {recurring && (
           <span className="tally" aria-label={`Done ${todo.completion_count} times${checkedToday ? ', done today' : ''}`}>
             <span aria-hidden>Done {todo.completion_count}×</span>
@@ -563,6 +572,9 @@ function TodoRow({
           </button>
         )}
         {todo.date && !recurring && <DateMarker date={todo.date} kind={todo.date_kind} today={today} />}
+        </div>
+        )}
+        </div>
         {aiOn && saved && (
           <button
             className={`btn btn-ghost btn-icon row-icon hint-button${hintOpen ? ' is-open' : ''}`}
