@@ -285,6 +285,22 @@ a:hover { color: var(--color-accent-800); }
 .dialog-backdrop { z-index: 50; }
 .muted { color: var(--color-neutral-700); }
 
+/* — boot screen: waiting on the API before the first page (BootScreen.tsx) — */
+.boot {
+  min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-4); padding: var(--space-6); text-align: center;
+}
+.boot-spinner {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 3px solid var(--color-neutral-200); border-top-color: var(--color-accent-500);
+  animation: boot-spin 0.8s linear infinite, toast-in 0.3s ease-out;
+}
+.boot-text { animation: toast-in 0.3s ease-out; }
+.boot-text p { margin: 0; }
+.boot-note { margin-top: var(--space-1) !important; font-size: 0.875rem; color: var(--color-neutral-700); }
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .boot-spinner { animation-duration: 2s; } }
+
 /* — page bits shared by several screens — */
 .empty { margin-top: var(--space-6); }
 .controls-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }

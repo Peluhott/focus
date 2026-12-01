@@ -24,6 +24,30 @@ type MeResponse = { user: User; workspaces: WorkspaceInfo[] }
 
 export const meKey = ['me'] as const
 
+/**
+ * Whether this browser was signed in last time. Lets a signed-out visitor see
+ * the landing page at once instead of waiting for the API (on Render, it can
+ * take up to a minute to wake) to answer GET /auth/me.
+ */
+const HINT = 'focus.signedIn'
+
+export function wasSignedIn(): boolean {
+  try {
+    return localStorage.getItem(HINT) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function setSignedInHint(on: boolean) {
+  try {
+    if (on) localStorage.setItem(HINT, '1')
+    else localStorage.removeItem(HINT)
+  } catch {
+    // Storage off: every visit just waits for /auth/me.
+  }
+}
+
 /** The signed-in user, or null when signed out. */
 export function useMe() {
   return useQuery({
@@ -32,20 +56,27 @@ export function useMe() {
       try {
         const me = await get<MeResponse>('/auth/me')
         rootClient.setQueryData(workspacesKey, me.workspaces)
+        setSignedInHint(true)
         return me.user
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401) return null
+        if (e instanceof ApiError && e.status === 401) {
+          setSignedInHint(false)
+          return null
+        }
         throw e
       }
     },
     staleTime: Infinity,
-    retry: false,
+    // The API may still be waking up (network error or a 502–504 from the proxy).
+    retry: (count, e) => count < 5 && e instanceof ApiError && (e.status === 0 || e.status >= 502),
+    retryDelay: 2000,
   })
 }
 
 /** Signed in: the root client knows, and every workspace starts clean. */
 function signedIn({ user, workspaces }: MeResponse) {
   clearWorkspaceClients()
+  setSignedInHint(true)
   rootClient.setQueryData(workspacesKey, workspaces)
   rootClient.setQueryData(meKey, user)
 }
@@ -75,6 +106,7 @@ export function useLogout() {
       return post('/auth/logout')
     },
     onSettled: () => {
+      setSignedInHint(false)
       clearWorkspaceClients()
       rootClient.clear()
       rootClient.setQueryData(meKey, null)

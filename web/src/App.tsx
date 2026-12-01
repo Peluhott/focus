@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { patch } from './lib/api'
-import { meKey, useMe, type User } from './lib/auth'
+import { meKey, useMe, wasSignedIn, type User } from './lib/auth'
 import {
   dropWorkspaceClient,
   setCurrentWorkspace,
@@ -15,6 +15,7 @@ import { settingsKey } from './lib/settings'
 import { useDeleteWorkspace, useWorkspaces } from './lib/workspaces'
 import { flushPendingDeletes } from './lib/pendingDeletes'
 import Shell from './components/Shell'
+import BootScreen from './components/BootScreen'
 import Login from './pages/Login'
 import Todos from './pages/Todos'
 import Goals from './pages/Goals'
@@ -27,13 +28,19 @@ import EmailAction from './pages/EmailAction'
 import Unsubscribe from './pages/Unsubscribe'
 
 function RequireAuth() {
-  const { data: user, isPending, isError } = useMe()
+  const { data: user, isPending, isError, refetch } = useMe()
   const workspaces = useWorkspaces()
   const location = useLocation()
-  if (isPending || (user && !workspaces.data?.length)) return null
-  if (isError) return <p className="shell-main muted">Can't reach the server.</p>
   // Keep the query too: an email link (/todos?focus=…&ws=…) opens after signing in.
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  const toLogin = <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  if (isPending) {
+    // Not signed in here last time: show the landing now rather than wait for
+    // the API to wake. /auth/me keeps going; Login sends a signed-in user on.
+    return wasSignedIn() ? <BootScreen /> : toLogin
+  }
+  if (isError) return <BootScreen error onRetry={() => refetch()} />
+  if (!user) return toLogin
+  if (!workspaces.data?.length) return <BootScreen />
   return <WorkspaceShell user={user} />
 }
 

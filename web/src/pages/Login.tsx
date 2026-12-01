@@ -13,7 +13,7 @@ import {
 } from '@phosphor-icons/react'
 import Landing from '../components/Landing'
 import { ApiError } from '../lib/api'
-import { useLogin, useMe, useSignup } from '../lib/auth'
+import { setSignedInHint, useLogin, useMe, useSignup } from '../lib/auth'
 
 type Mode = 'login' | 'signup'
 
@@ -264,7 +264,12 @@ function AuthPanel({
  */
 function GoogleButton({ from }: { from: string }) {
   return (
-    <a className="auth-google" href={`/api/v1/auth/google/redirect?from=${encodeURIComponent(from)}`}>
+    <a
+      className="auth-google"
+      href={`/api/v1/auth/google/redirect?from=${encodeURIComponent(from)}`}
+      // Back from Google, the app waits for the API instead of showing the landing.
+      onClick={() => setSignedInHint(true)}
+    >
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
         <path
           fill="#EA4335"
