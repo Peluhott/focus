@@ -17,6 +17,12 @@ import { setSignedInHint, useLogin, useMe, useSignup } from '../lib/auth'
 
 type Mode = 'login' | 'signup'
 
+/**
+ * Sign in with Google is hidden for now: the OAuth client only takes accounts
+ * at one school. The API side and the ?error= handling stay; flip to turn it on.
+ */
+const GOOGLE_SIGN_IN = false
+
 /** Matches the API (PATCH /account and POST /auth/signup). */
 const MIN_PASSWORD = 8
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -183,8 +189,12 @@ function AuthPanel({
               </label>
             ))}
           </div>
-          <GoogleButton from={from} />
-          <p className="auth-or">or</p>
+          {GOOGLE_SIGN_IN && (
+            <>
+              <GoogleButton from={from} />
+              <p className="auth-or">or</p>
+            </>
+          )}
           <form className="auth-form" onSubmit={onSubmit} noValidate>
             {isSignup && (
               <div className="field">
