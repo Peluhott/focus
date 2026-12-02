@@ -4,7 +4,17 @@ import type Workspace from '#models/workspace'
 import Note from '#models/note'
 import { inList, positionFor, topPosition, wantsMove } from '#services/ordering'
 import { paginateByPosition } from '#services/paginate'
-import { createNoteValidator, listNotesValidator, updateNoteValidator } from '#validators/note'
+import AppError from '#exceptions/app_error'
+import { aiActive } from '#services/alignment/triggers'
+import { sortNote } from '#services/note_sort/sorter'
+import { confirmNoteSort } from '#services/note_sort/confirm'
+import {
+  confirmNoteSortValidator,
+  createNoteValidator,
+  listNotesValidator,
+  sortNoteValidator,
+  updateNoteValidator,
+} from '#validators/note'
 
 /** A workspace's notes, in their manual order. */
 const notesOf = (ws: Workspace) => () => inWs(Note, ws)
@@ -72,5 +82,32 @@ export default class NotesController {
     const note = await findInWs(Note, workspace, params.id)
     await note.delete()
     return response.noContent()
+  }
+
+  /**
+   * POST /notes/:id/sort { body? }: "Turn into goals & to-dos". The AI sorts
+   * each line into a suggested to-do (with its goal), a new goal or the
+   * parking lot. Nothing is saved. `body` is the editor's text (it may be
+   * ahead of the last autosave); else the saved body. 409 ai_disabled while
+   * the workspace's AI is off; 503 ai_unavailable when it can't answer.
+   */
+  async sort({ params, request, workspace }: HttpContext) {
+    const note = await findInWs(Note, workspace, params.id)
+    const { body } = await request.validateUsing(sortNoteValidator)
+    if (!(await aiActive(workspace.id))) {
+      throw new AppError('ai_disabled', 'Turn on the AI in Settings to sort a note.', 409)
+    }
+    return { items: await sortNote(workspace.id, body ?? note.body) }
+  }
+
+  /**
+   * POST /notes/:id/sort/confirm { todos, goals, parking }: save what was
+   * kept on the Review screen, all at once (see confirmNoteSort). The note
+   * itself is unchanged.
+   */
+  async confirmSort({ params, request, workspace }: HttpContext) {
+    await findInWs(Note, workspace, params.id)
+    const input = await request.validateUsing(confirmNoteSortValidator)
+    return confirmNoteSort(workspace, input, await aiActive(workspace.id))
   }
 }

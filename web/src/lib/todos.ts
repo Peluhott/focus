@@ -28,21 +28,24 @@ export type NewTodo = {
   recurring?: boolean
   /** Linked by hand to this active goal from the start. */
   goal?: LinkTarget | null
+  /** 'end' appends it (Quick add); otherwise it goes on top. */
+  at?: 'top' | 'end'
 }
 
 export function useAddTodo() {
   return useOptimisticMutation<Todo, NewTodo, Todo[]>({
     scope: 'todos',
     queryKey: key,
-    mutationFn: ({ title, notes, date, date_kind, recurring, goal }) =>
+    mutationFn: ({ title, notes, date, date_kind, recurring, goal, at }) =>
       post<Todo>('/todos', {
         title,
+        ...(at === 'end' ? { at } : {}),
         ...(notes ? { notes } : {}),
         ...(recurring ? { recurring: true } : date ? { date, date_kind: date_kind ?? 'soft' } : {}),
         ...(goal ? { matched_goal_id: goal.id } : {}),
       }),
-    apply: (old, { tempId, title, notes, date, date_kind, recurring, goal }) => [
-      {
+    apply: (old, { tempId, title, notes, date, date_kind, recurring, goal, at }) => {
+      const todo: Todo = {
         id: tempId,
         title,
         notes: notes ?? '',
@@ -60,9 +63,9 @@ export function useAddTodo() {
         recurring: !!recurring,
         completion_count: 0,
         last_completed_at: null,
-      },
-      ...old,
-    ],
+      }
+      return at === 'end' ? [...old, todo] : [todo, ...old]
+    },
     settle: (old, todo, { tempId }) => old.map((t) => (t.id === tempId ? todo : t)),
     // A dated to-do shows on the calendar.
     alsoInvalidate: (v) => (v.date && !v.recurring ? [['calendar']] : []),

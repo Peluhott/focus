@@ -24,6 +24,7 @@ import ProjectDetail from './pages/ProjectDetail'
 import Settings from './pages/Settings'
 import Calendar from './pages/Calendar'
 import Notes from './pages/Notes'
+import NoteReview from './pages/NoteReview'
 import EmailAction from './pages/EmailAction'
 import Unsubscribe from './pages/Unsubscribe'
 
@@ -138,6 +139,7 @@ export default function App() {
         <Route path="/projects" element={<Projects />} />
         <Route path="/projects/:id" element={<ProjectDetail />} />
         <Route path="/notes" element={<Notes />} />
+        <Route path="/notes/:id/review" element={<NoteReview />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/settings" element={<Settings />} />
       </Route>

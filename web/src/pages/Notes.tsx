@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { CheckIcon, ClockIcon, CloudArrowUpIcon, MagnifyingGlassIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
+import {
+  CheckIcon,
+  ClockIcon,
+  CloudArrowUpIcon,
+  MagnifyingGlassIcon,
+  PlusIcon,
+  SparkleIcon,
+  TrashIcon,
+} from '@phosphor-icons/react'
 import SortableList from '../components/SortableList'
 import { shortDay, todayISO } from '../lib/dates'
 import { isTemp } from '../lib/optimistic'
+import { splitThoughts } from '../lib/noteSort'
+import { useAiOn } from '../lib/settings'
 import {
   notesKey,
   useCreateNote,
@@ -167,6 +177,8 @@ type SaveState = 'idle' | 'saving' | 'saved'
  */
 function NoteEditor({ note, autoFocus }: { note: Note; autoFocus: boolean }) {
   const qc = useQueryClient()
+  const navigate = useNavigate()
+  const aiOn = useAiOn()
   const update = useUpdateNote()
   const [title, setTitle] = useState(note.title)
   const [body, setBody] = useState(note.body)
@@ -217,24 +229,37 @@ function NoteEditor({ note, autoFocus }: { note: Note; autoFocus: boolean }) {
         value={title}
         onChange={(e) => onEdit({ title: e.target.value, body })}
       />
-      <p className="note-status" role="status">
-        {save === 'saving' ? (
-          <>
-            <CloudArrowUpIcon aria-hidden />
-            Saving…
-          </>
-        ) : save === 'saved' ? (
-          <>
-            <CheckIcon aria-hidden />
-            Saved
-          </>
-        ) : (
-          <>
-            <ClockIcon aria-hidden />
-            Edited {dayLabel(note.updated_at) === 'Today' ? 'today' : dayLabel(note.updated_at)}
-          </>
-        )}
-      </p>
+      <div className="note-status-row">
+        <p className="note-status" role="status">
+          {save === 'saving' ? (
+            <>
+              <CloudArrowUpIcon aria-hidden />
+              Saving…
+            </>
+          ) : save === 'saved' ? (
+            <>
+              <CheckIcon aria-hidden />
+              Saved
+            </>
+          ) : (
+            <>
+              <ClockIcon aria-hidden />
+              Edited {dayLabel(note.updated_at) === 'Today' ? 'today' : dayLabel(note.updated_at)}
+            </>
+          )}
+        </p>
+        {/* Quick-add & note-sort handoff §2a: the AI sorts the note on the Review screen. */}
+        <button
+          type="button"
+          className="btn btn-ghost note-sort-btn"
+          disabled={!aiOn || splitThoughts(body).length === 0}
+          title={aiOn ? undefined : 'Turn on the AI in Settings to use this'}
+          onClick={() => navigate(`/notes/${note.id}/review`)}
+        >
+          <SparkleIcon size={16} aria-hidden />
+          Turn into goals &amp; to-dos
+        </button>
+      </div>
       <textarea
         className="note-body-input"
         placeholder="Write something. Markdown works."

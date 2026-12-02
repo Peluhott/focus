@@ -30,6 +30,19 @@ export function inList<T>(list: string, fn: (trx: Trx) => Promise<T>): Promise<T
   })
 }
 
+/**
+ * inList() for a write that touches several lists at once. The locks are
+ * taken in a fixed (sorted) order, so two such writes can't deadlock.
+ */
+export function inLists<T>(lists: string[], fn: (trx: Trx) => Promise<T>): Promise<T> {
+  return db.transaction(async (trx) => {
+    for (const list of [...new Set(lists)].sort()) {
+      await trx.rawQuery('SELECT pg_advisory_xact_lock(hashtext(?))', [list])
+    }
+    return fn(trx)
+  })
+}
+
 async function edge(siblings: Siblings, trx: Trx, dir: 'asc' | 'desc'): Promise<string | null> {
   const row = await siblings()
     .useTransaction(trx)

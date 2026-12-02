@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ChatCircleTextIcon, GearSixIcon, SignOutIcon } from '@phosphor-icons/react'
 import { useLogout, useMe } from '../lib/auth'
-import { openFeedback } from '../lib/overlays'
+import { openFeedback, useOverlay } from '../lib/overlays'
 
 /**
  * The avatar at the end of the header (V2-UI-CHANGES §3): Settings, Send
@@ -19,6 +19,11 @@ export default function AccountMenu() {
   const button = useRef<HTMLButtonElement>(null)
 
   useEffect(() => setOpen(false), [location.pathname])
+  // A popup opening (Quick add's Q, search's ⌘K) closes the menu.
+  const overlay = useOverlay()
+  useEffect(() => {
+    if (overlay) setOpen(false)
+  }, [overlay])
   useEffect(() => {
     if (!open) return
     const onDown = (e: PointerEvent) => {

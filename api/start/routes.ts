@@ -74,6 +74,9 @@ router
         router.patch('account', [AccountController, 'update'])
         router.get('export', [ExportController, 'show'])
         router.post('feedback', [FeedbackController, 'store'])
+        /** Notes → "Turn into goals & to-dos" (writes goals and to-dos too, so no API keys). */
+        router.post('notes/:id/sort', [NotesController, 'sort'])
+        router.post('notes/:id/sort/confirm', [NotesController, 'confirmSort'])
 
         router.get('workspaces', [WorkspacesController, 'index'])
         router.post('workspaces', [WorkspacesController, 'store'])

@@ -1197,7 +1197,8 @@ a:hover { color: var(--color-accent-800); }
 .search-footer-ws { margin-left: auto; }
 
 .feedback-corner {
-  position: fixed; right: clamp(20px, 5vw, 64px); bottom: 24px; z-index: 39; gap: 8px;
+  /* Left of the Quick add button, centered on it. */
+  position: fixed; right: calc(clamp(20px, 5vw, 64px) + 68px); bottom: 32px; z-index: 39; gap: 8px;
   background: var(--color-bg); box-shadow: var(--shadow-md);
 }
 .feedback-dialog {
@@ -1302,3 +1303,105 @@ a:hover { color: var(--color-accent-800); }
 }
 .someday-name { flex: 1 1 240px; min-width: 0; padding: 5px 0; font-size: 16px; color: var(--color-neutral-800); overflow-wrap: anywhere; }
 .someday-empty { margin: 0; padding-left: 26px; font-size: 14px; color: var(--color-neutral-700); }
+
+/* — Quick add (quick-add & note-sort handoff, feature 1) — */
+.quick-add-fab {
+  position: fixed; right: clamp(20px, 5vw, 64px); bottom: 24px; z-index: 39;
+  width: 56px; height: 56px; border-radius: 50%; box-shadow: var(--shadow-lg);
+  color: var(--color-bg);
+}
+.quick-add-dialog { top: 12vh; width: min(600px, 100vw - 32px); display: flex; flex-direction: column; }
+.quick-add-row { display: flex; align-items: center; gap: 12px; padding: 18px 18px 8px; }
+.quick-add-icon { flex: none; color: var(--color-accent-700); }
+.quick-add-input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+  font: inherit; font-size: 22px; color: var(--color-text);
+}
+.quick-add-input::placeholder { color: var(--color-neutral-600); }
+.quick-add-save { padding: 6px 14px; font-size: 14px; }
+.quick-add-chips { display: grid; gap: 10px; padding: 6px 18px 16px 54px; }
+.quick-add-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.quick-add-label { flex: none; width: 44px; font-size: 12px; color: var(--color-neutral-700); }
+.quick-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; max-width: 240px;
+  padding: 4px 10px; border: 0; border-radius: var(--radius-md); cursor: pointer;
+  font: inherit; font-size: 13px;
+  background: var(--color-neutral-200); color: var(--color-neutral-800);
+}
+.quick-chip:hover { background: var(--color-neutral-300); }
+.quick-chip[aria-pressed='true'] { background: var(--color-accent-100); color: var(--color-accent-800); }
+.quick-chip[aria-pressed='true']:hover { background: var(--color-accent-200); }
+.quick-chip svg { flex: none; }
+.quick-chip-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quick-add-date { min-height: 32px; padding: 3px 8px; font-size: 13px; width: auto; }
+.quick-add-date.is-on { background: var(--color-accent-100); }
+.quick-add-kind { display: grid; gap: 6px; padding-left: 50px; justify-items: start; }
+.quick-add-kind .seg-opt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 13px; }
+.quick-add-hint { margin: 0; font-size: 13px; color: var(--color-neutral-800); }
+.quick-add-footer {
+  display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 18px;
+  font-size: 12px; color: var(--color-neutral-700); box-shadow: inset 0 1px 0 var(--color-divider);
+}
+.quick-add-kbd {
+  font: inherit; padding: 0 6px; border: 1px solid var(--color-divider); border-radius: 2px;
+}
+@media (max-width: 560px) {
+  .quick-add-chips { padding-left: 18px; }
+  .quick-add-kind { padding-left: 0; }
+}
+
+/* — Notes → "Turn into goals & to-dos" and its Review screen (feature 2) — */
+.note-status-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 16px; margin: 8px 0 var(--space-4);
+}
+.note-status-row .note-status { margin: 0; }
+.note-sort-btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 14px; }
+.note-sort-btn svg { color: var(--color-accent-700); }
+
+.review { max-width: 860px; margin: 0 auto; }
+.review-back {
+  display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-3);
+  font-size: 14px; color: var(--color-accent-700); background: none; border: 0; padding: 0;
+  cursor: pointer; font-family: inherit;
+}
+.review-back:hover { text-decoration: underline; }
+.review-sub { margin: 0; max-width: 62ch; font-size: 17px; color: var(--color-neutral-800); }
+.review-status { display: grid; justify-items: start; gap: 8px; margin-top: var(--space-6); }
+.review-status h2 { margin: 0; }
+.review-status p { margin: 0; color: var(--color-neutral-800); }
+.review-status-icon { color: var(--color-accent-700); }
+.review-error-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: var(--space-6); }
+.review-error { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; color: var(--color-accent-2-800); }
+.review-group { margin-top: var(--space-8); }
+.review-group.is-park { padding: 4px 16px; background: var(--color-neutral-100); border-radius: 2px; }
+.review-group-head { display: grid; gap: 2px; margin: 8px 0 6px; }
+.review-group-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent-800);
+}
+.review-group-label svg { font-size: 16px; }
+.review-group.is-park .review-group-label { color: var(--color-neutral-800); }
+.review-group-note { margin: 0; font-size: 14px; color: var(--color-neutral-700); }
+.review-row { display: grid; gap: 4px; padding: 10px 4px 10px 0; }
+.review-row + .review-row { box-shadow: inset 0 1px 0 var(--color-divider); }
+.review-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.review-title { flex: 1 1 260px; min-width: 0; font-size: 17px; line-height: 1.4; }
+.review-row.is-discarded .review-title { text-decoration: line-through; }
+.review-row.is-discarded .review-title, .review-row.is-discarded .review-goal-tag, .review-row.is-discarded .review-from { opacity: 0.5; }
+.review-goal-tag { display: inline-flex; align-items: center; gap: 4px; max-width: 240px; }
+.review-goal-tag span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.review-actions { display: flex; gap: 2px; margin-left: auto; }
+.review-actions .btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 14px; }
+.review-actions .is-discard { color: var(--color-neutral-700); }
+.review-actions .is-on { background: var(--color-accent-100); color: var(--color-accent-800); }
+.review-actions .is-discard.is-on { background: var(--color-neutral-300); color: var(--color-text); }
+.review-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: 1 1 260px; }
+.review-edit .input { background: var(--color-bg); }
+.review-edit-title { flex: 1 1 240px; font-size: 16px; }
+.review-where { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-neutral-700); }
+.review-where select { font-size: 14px; max-width: 280px; }
+.review-from { margin: 0; font-size: 13px; font-style: italic; color: var(--color-neutral-700); }
+.review-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: var(--space-8); }
+.review-save { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 24px; }
+.review-discarded { font-size: 14px; color: var(--color-neutral-700); }

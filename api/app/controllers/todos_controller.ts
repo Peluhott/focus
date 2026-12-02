@@ -3,7 +3,7 @@ import AppError from '#exceptions/app_error'
 import Todo from '#models/todo'
 import { aiActive, queueTodoCheck } from '#services/alignment/triggers'
 import { setMatches, withMatchView, withMatchViewOne } from '#services/matches'
-import { inList, topPosition } from '#services/ordering'
+import { bottomPosition, inList, topPosition } from '#services/ordering'
 import { paginateByPosition } from '#services/paginate'
 import { findInWs, inWs } from '#services/scoped'
 import { linkGoal, markPending, openTodosOf, todosList, updateTodo } from '#services/todo_update'
@@ -33,7 +33,8 @@ export default class TodosController {
   }
 
   /**
-   * POST /todos: new to-dos go on top. With the AI on, the to-do is saved as
+   * POST /todos: new to-dos go on top (at: 'end' appends them, for Quick
+   * add, so a capture never jumps ahead of your order). With the AI on, the to-do is saved as
    * "pending" and the check is queued after the commit; the save never waits.
    */
   async store({ request, response, workspace }: HttpContext) {
@@ -51,7 +52,10 @@ export default class TodosController {
         date: input.recurring ? null : (input.date ?? null),
         dateKind: !input.recurring && input.date ? (input.date_kind ?? 'soft') : 'soft',
         recurring: input.recurring ?? false,
-        position: await topPosition(openTodosOf(workspace), trx),
+        position:
+          input.at === 'end'
+            ? await bottomPosition(openTodosOf(workspace), trx)
+            : await topPosition(openTodosOf(workspace), trx),
         done: false,
         alignmentStatus: check ? 'pending' : null,
       })

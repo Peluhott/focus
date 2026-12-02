@@ -22,6 +22,8 @@ export const createTodoValidator = vine.compile(
     recurring: vine.boolean().optional(),
     /** Link it to an active goal by hand right away (as "Link to…" does). */
     matched_goal_id: vine.number().withoutDecimals().positive().optional(),
+    /** Where it goes: on top (default, the To-dos page) or at the end (Quick add). */
+    at: vine.enum(['top', 'end'] as const).optional(),
   })
 )
 

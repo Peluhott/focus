@@ -2,7 +2,7 @@ import db from '@adonisjs/lucid/services/db'
 import type { Usage } from './types.js'
 
 /** What a model call was for. "carryover" rows came from ai_spend_carryovers (backfill). */
-export type UsageKind = 'alignment' | 'suggestion' | 'hint'
+export type UsageKind = 'alignment' | 'suggestion' | 'hint' | 'note_sort'
 
 /** A workspace's owner never changes, so the lookup is cached per process. */
 const owners = new Map<number, number | null>()

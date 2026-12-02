@@ -14,6 +14,7 @@ import AccountMenu from './AccountMenu'
 import AiLimitNotice from './AiLimitNotice'
 import Feedback from './Feedback'
 import NavTimer from './NavTimer'
+import QuickAdd from './QuickAdd'
 import SearchPalette from './SearchPalette'
 
 /**
@@ -107,6 +108,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <main className="shell-main">{children}</main>
       <SearchPalette />
       <Feedback />
+      <QuickAdd />
     </>
   )
 }
