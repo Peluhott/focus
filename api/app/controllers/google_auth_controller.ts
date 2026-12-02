@@ -10,7 +10,7 @@ const FROM_KEY = 'google_from'
 /** Where to land after login: a path in the web app, never another site. */
 function safeFrom(value: unknown): string {
   const from = typeof value === 'string' ? value : ''
-  return from.startsWith('/') && !from.startsWith('//') && !from.startsWith('/\\') ? from : '/goals'
+  return from.startsWith('/') && !from.startsWith('//') && !from.startsWith('/\\') ? from : '/todos'
 }
 
 const fail = (response: HttpContext['response'], code: string) =>

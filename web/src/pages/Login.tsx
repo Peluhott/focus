@@ -84,7 +84,7 @@ export default function Login() {
     )
   }, [googleError, setParams])
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/goals'
+  const from = (location.state as { from?: string } | null)?.from ?? '/todos'
   if (user) return <Navigate to={from} replace />
 
   if (mode) return <AuthPanel mode={mode} setMode={setMode} from={from} initialProblem={initialProblem} />

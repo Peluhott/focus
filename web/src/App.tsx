@@ -133,7 +133,7 @@ export default function App() {
       <Route path="/a/:token" element={<EmailAction />} />
       <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
       <Route element={<RequireAuth />}>
-        <Route path="/" element={<Navigate to="/goals" replace />} />
+        <Route path="/" element={<Navigate to="/todos" replace />} />
         <Route path="/todos" element={<Todos />} />
         <Route path="/goals" element={<Goals />} />
         <Route path="/projects" element={<Projects />} />
@@ -143,7 +143,7 @@ export default function App() {
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
-      <Route path="*" element={<Navigate to="/goals" replace />} />
+      <Route path="*" element={<Navigate to="/todos" replace />} />
     </Routes>
   )
 }
