@@ -4,11 +4,22 @@ a { color: var(--color-accent-700); }
 a:hover { color: var(--color-accent-800); }
 
 :root { --gutter: clamp(20px, 5vw, 64px); }
+/* Scrolled-to sections clear the sticky top bar. */
+html { scroll-padding-top: 64px; }
 
-/* — shell (V2-UI-CHANGES §1–3) — */
-.shell-header { padding: 0 var(--gutter); }
+/* — shell: top bar + sidebar (layout handoff 1b) — */
+.topbar {
+  position: sticky; top: 0; z-index: 30; height: 64px; box-sizing: border-box;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-4);
+  padding: 8px clamp(16px, 2vw, 24px); background: var(--color-surface);
+}
+.topbar-wordmark {
+  flex: 0 1 204px; min-width: 0;
+  font-family: var(--font-heading); font-weight: 600; font-size: 30px; line-height: 1;
+  letter-spacing: -0.03em; color: var(--color-text);
+}
 .ws-tabs {
-  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 30px; padding-top: 15px;
+  display: flex; flex-wrap: nowrap; align-items: flex-end; flex: none; white-space: nowrap; gap: 10px 30px;
   font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .ws-tab {
@@ -28,47 +39,85 @@ a:hover { color: var(--color-accent-800); }
   background: transparent; font: inherit; font-size: 14px; letter-spacing: normal; text-transform: none;
   color: var(--color-text); outline: none;
 }
-.shell-row {
-  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 40px; padding-top: 20px;
+.topbar-spacer { flex: 1 1 0; }
+/* Opens the ⌘K search; shrinks first when the bar is tight (down to its icon). */
+.topbar-search {
+  flex: 0 1 300px; min-width: 40px; overflow: hidden; white-space: nowrap;
+  justify-content: space-between; gap: 8px; padding: 7px 10px;
+  font-size: 15px; color: var(--color-neutral-700); background: var(--color-neutral-100);
 }
-.shell-wordmark {
-  font-family: var(--font-heading); font-weight: 600; padding-bottom: 13px;
-  font-size: 40px; line-height: 1; letter-spacing: -0.03em; color: var(--color-text);
+.topbar-search:hover { background: var(--color-neutral-200); }
+.topbar-search-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.topbar-search-label svg { flex: none; width: 18px; height: 18px; color: var(--color-accent-700); }
+.topbar-search-text { overflow: hidden; text-overflow: ellipsis; }
+.topbar-search-key { font-size: 13px; }
+.topbar-timer { flex: none; }
+.topbar-timer .nav-timer { gap: 4px; padding-top: 9px; }
+.topbar-timer .nav-timer-track { height: 3px; }
+.shell-body { display: flex; flex-wrap: wrap; align-items: flex-start; }
+.sidebar {
+  position: sticky; top: 64px; flex: 1 0 236px; max-width: 236px; min-width: 0;
+  max-height: calc(100vh - 64px); overflow-x: hidden; overflow-y: auto; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-6) var(--space-3);
 }
-.shell-tabs { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 40px; }
-.shell-tab {
-  display: grid; gap: 8px;
-  text-decoration: none; color: var(--color-neutral-700);
+.side-nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.side-label {
+  padding: 0 10px 6px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--color-neutral-700);
 }
-.shell-tab[aria-current='page'] { color: var(--color-text); }
-.shell-tab:hover { color: var(--color-accent-700); }
-.shell-tab-label { display: flex; align-items: flex-start; gap: 3px; }
-.shell-tab-name {
-  font-family: var(--font-heading); font-weight: 600;
-  font-size: 32px; line-height: 1; letter-spacing: -0.01em;
+.side-item {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; box-sizing: border-box;
+  padding: 8px 10px; border-radius: var(--radius-sm); text-decoration: none;
+  font-size: 17px; color: var(--color-text);
 }
-.shell-tab-count { font-size: 13px; line-height: 1; color: var(--color-accent-700); }
-.shell-tab-bar { height: 5px; background: transparent; }
-.shell-tab[aria-current='page'] .shell-tab-bar { background: var(--color-text); }
-.shell-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 5px; }
-.shell-tool { display: grid; gap: 8px; }
-.shell-tool-pad { height: 5px; }
-.shell-tool-btn { gap: 6px; padding: 6px 10px; font-size: 15px; text-decoration: none; color: var(--color-text); }
-.shell-tool-btn svg { font-size: 18px; width: 18px; height: 18px; color: var(--color-accent-700); }
-.shell-tool-btn[aria-current='page'] { color: var(--color-accent-800); background: var(--color-accent-100); }
-.shell-timer {
-  margin-left: 15px; padding-left: 20px; box-shadow: inset 1px 0 0 var(--color-divider);
-  padding-bottom: 6px;
+.side-item:hover { background: var(--color-accent-100); color: var(--color-text); }
+.side-item[aria-current='page'] { background: var(--color-accent-100); font-weight: 600; }
+.side-icon { flex: none; width: 20px; height: 20px; color: var(--color-accent-700); }
+.side-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-count { flex: none; font-size: 14px; font-weight: 400; color: var(--color-accent-700); }
+/* The goal filter under To-dos, on a 1px tree line. */
+.side-filters {
+  display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0;
+  margin: 2px 0 6px 20px; padding-left: 10px; box-shadow: inset 1px 0 0 var(--color-neutral-300);
 }
-.account { position: relative; margin-left: 15px; padding-bottom: 13px; }
+.side-filter {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding: 6px 10px; border: 0; border-radius: var(--radius-sm); cursor: pointer; text-align: left;
+  font: inherit; font-size: 15px; background: transparent; color: var(--color-neutral-800);
+}
+.side-filter:hover { background: var(--color-neutral-200); }
+.side-filter[aria-pressed='true'] { background: var(--color-accent-100); color: var(--color-accent-800); }
+.side-filter[aria-pressed='true']:hover { background: var(--color-accent-200); }
+.side-filter-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-filter-count { flex: none; font-size: 13px; color: var(--color-neutral-600); }
+.side-filter[aria-pressed='true'] .side-filter-count { color: var(--color-accent-700); }
+.shell-main { flex: 1 1 480px; min-width: 0; padding: var(--space-8) clamp(20px, 4vw, 56px) 140px; }
+.shell-main > .ai-limit-notice { margin: 0 0 var(--space-6); }
+/* Narrow screens: the bar wraps (tabs on a line of their own), the search
+   button keeps only its icon, and the sidebar sits above the page. */
+@media (max-width: 760px) {
+  .topbar { position: static; height: auto; flex-wrap: wrap; gap: 10px 12px; padding: 10px 16px; }
+  .topbar-wordmark { flex: 1 0 auto; }
+  .ws-tabs { order: 10; flex: 1 0 100%; overflow-x: auto; padding-bottom: 2px; }
+  .topbar-spacer { display: none; }
+  .topbar-search { flex: none; min-width: 0; }
+  .topbar-search-text, .topbar-search-key { display: none; }
+  .sidebar {
+    position: static; flex: 1 0 100%; max-width: none; max-height: none; overflow: visible;
+    flex-direction: row; flex-wrap: wrap; gap: var(--space-2) var(--space-6); padding: var(--space-3) 16px 0;
+  }
+  .side-nav { flex: 1 1 220px; }
+  .side-label { display: none; }
+}
+.account { position: relative; flex: none; }
 .account-avatar {
-  width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
+  width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer;
   display: grid; place-items: center; padding: 0;
   background: var(--color-accent-100); color: var(--color-accent-800);
   font-family: var(--font-heading); font-size: 16px; font-weight: 600;
 }
 .account-avatar:hover { background: var(--color-accent-200); }
-.account-menu { right: 0; top: calc(100% - 4px); z-index: 36; width: 230px; }
+.account-menu { right: 0; top: calc(100% + 10px); z-index: 36; width: 230px; }
 .account-email {
   font-size: 13px; color: var(--color-neutral-700); padding: 8px 10px 6px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -86,8 +135,6 @@ a:hover { color: var(--color-accent-800); }
 .menu-item:hover, .menu-item:focus-visible { background: var(--color-neutral-200); outline: none; }
 .menu-item svg { width: 16px; height: 16px; flex: none; color: var(--color-neutral-700); }
 .menu-item.is-accent svg { color: var(--color-accent-700); }
-.shell-rule { height: 1px; background: var(--color-text); }
-.shell-main { padding: var(--space-8) var(--gutter) 140px; }
 /* AI spend cap hit: a slim notice under the header rule. */
 .ai-limit-notice {
   display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3);
@@ -325,37 +372,24 @@ a:hover { color: var(--color-accent-800); }
 .drag-overlay .drag-handle { cursor: grabbing; }
 
 /* — to-dos (README §2) — */
-.quick-add { display: block; font-size: 16px; min-height: 44px; max-width: 720px; margin: 0 auto; }
-/* The add field and its options (date, repeat, notes, goal) for the new to-do. */
-.quick-add-wrap { max-width: 720px; margin: 0 auto var(--space-4); }
-.quick-add-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
-.quick-add-wrap .quick-add { flex: 1 1 240px; min-width: 0; margin: 0; }
-/* Filter by goal, beside the add field (under it on a narrow phone). */
-.todo-filter {
-  display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; max-width: 100%;
-  font-size: 14px; color: var(--color-neutral-700);
+/* The add line (layout handoff 2a): an open line; focusing it opens the options. */
+.add-line { display: grid; gap: var(--space-3); max-width: 720px; margin: 0 auto var(--space-6); }
+.add-line-row {
+  display: flex; align-items: center; gap: 12px; padding: 6px 0 10px; cursor: text;
+  box-shadow: inset 0 -1px 0 var(--color-neutral-400);
 }
-.todo-filter select { width: auto; min-height: 44px; max-width: 220px; min-width: 0; }
-@media (max-width: 600px) { .todo-filter select { max-width: none; flex: 1; } .todo-filter { flex: 1 1 100%; } }
-.new-todo-panel {
-  display: grid; gap: var(--space-2); margin-top: 6px; padding: 12px;
-  border: 1px solid var(--color-divider); border-radius: var(--radius-md); background: var(--color-surface);
+.add-line.is-open .add-line-row { box-shadow: inset 0 -2px 0 var(--color-accent); }
+.add-line-icon { flex: none; width: 22px; height: 22px; color: var(--color-accent-700); }
+.add-line-input {
+  flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; outline: none; background: transparent;
+  font: inherit; font-family: var(--font-heading); font-size: 20px; color: var(--color-text);
 }
-.new-todo-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; }
-.new-todo-label { color: var(--color-neutral-700); }
-.new-todo-notes { min-height: 56px; }
-.new-todo-goal { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 260px; color: var(--color-neutral-700); }
-.new-todo-goal select { min-width: 0; }
-.new-todo-summary { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
-.new-todo-summary-items {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0;
-  padding: 4px 6px; border: 0; background: none; font: inherit; font-size: 13px; color: inherit;
-  text-align: left; cursor: pointer; border-radius: var(--radius-sm);
-}
-.new-todo-summary-items:hover { background: color-mix(in srgb, var(--color-text) 6%, transparent); }
-@media (max-width: 600px) {
-  .new-todo-goal { flex-basis: 100%; }
-  .new-todo-panel .push-right { margin-left: 0; flex: 1; }
+.add-line-input::placeholder { color: var(--color-neutral-600); }
+.add-line-hint { flex: none; font-size: 13px; color: var(--color-neutral-700); }
+.add-line-panel { padding-left: 34px; }
+@media (max-width: 560px) {
+  .add-line-hint { display: none; }
+  .add-line-panel { padding-left: 0; }
 }
 .todo-list { display: flex; flex-direction: column; gap: 2px; margin: var(--space-4) auto 0; max-width: 720px; }
 .todo-row { padding: 6px 8px 6px 4px; border-radius: var(--radius-md); border-left: 3px solid transparent; }
@@ -1003,7 +1037,6 @@ a:hover { color: var(--color-accent-800); }
 .complete-toggle[aria-expanded='true'] .complete-caret { transform: rotate(90deg); }
 
 /* — recurring band (RECURRING-TODOS.md) — */
-.quick-add { margin-bottom: var(--space-4); }
 .recurring-band {
   max-width: 720px; margin: 0 auto; box-sizing: border-box; display: grid; gap: 10px;
   padding: 15px 15px 10px 20px; background: var(--color-accent-100); border-radius: var(--radius-md);
@@ -1319,9 +1352,11 @@ a:hover { color: var(--color-accent-800); }
 }
 .quick-add-input::placeholder { color: var(--color-neutral-600); }
 .quick-add-save { padding: 6px 14px; font-size: 14px; }
-.quick-add-chips { display: grid; gap: 10px; padding: 6px 18px 16px 54px; }
-.quick-add-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.quick-add-label { flex: none; width: 44px; font-size: 12px; color: var(--color-neutral-700); }
+.quick-add-chips { padding: 6px 18px 16px 54px; }
+/* The new to-do's options (TodoOptions: Quick add and the To-dos add line). */
+.todo-options { display: grid; gap: 10px; }
+.todo-options-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.todo-options-label { flex: none; width: 52px; font-size: 12px; color: var(--color-neutral-700); }
 .quick-chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 32px; max-width: 240px;
   padding: 4px 10px; border: 0; border-radius: var(--radius-md); cursor: pointer;
@@ -1333,15 +1368,15 @@ a:hover { color: var(--color-accent-800); }
 .quick-chip[aria-pressed='true']:hover { background: var(--color-accent-200); }
 .quick-chip svg { flex: none; }
 .quick-chip-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.quick-add-date { min-height: 32px; padding: 3px 8px; font-size: 13px; width: auto; }
-.quick-add-date.is-on { background: var(--color-accent-100); }
-.quick-add-kind { display: grid; gap: 6px; padding-left: 50px; justify-items: start; }
-.quick-add-kind .seg-opt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 13px; }
-.quick-add-hint { margin: 0; font-size: 13px; color: var(--color-neutral-800); }
-.quick-add-repeat-note { padding-left: 50px; }
-.quick-add-notes-row { align-items: flex-start; flex-wrap: nowrap; }
-.quick-add-notes-row .quick-add-label { padding-top: 8px; }
-.quick-add-notes { flex: 1; min-width: 0; min-height: 56px; font-size: 14px; resize: vertical; }
+.todo-options-date { min-height: 32px; padding: 3px 8px; font-size: 13px; width: auto; }
+.todo-options-date.is-on { background: var(--color-accent-100); }
+.todo-options-kind { display: grid; gap: 6px; padding-left: 58px; justify-items: start; }
+.todo-options-kind .seg-opt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 13px; }
+.todo-options-hint { margin: 0; font-size: 13px; color: var(--color-neutral-800); }
+.todo-options-indent { padding-left: 58px; }
+.todo-options-notes-row { align-items: flex-start; flex-wrap: nowrap; }
+.todo-options-notes-row .todo-options-label { padding-top: 8px; }
+.todo-options-notes { flex: 1; min-width: 0; min-height: 56px; font-size: 14px; resize: vertical; }
 .quick-add-footer {
   display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 18px;
   font-size: 12px; color: var(--color-neutral-700); box-shadow: inset 0 1px 0 var(--color-divider);
@@ -1351,7 +1386,7 @@ a:hover { color: var(--color-accent-800); }
 }
 @media (max-width: 560px) {
   .quick-add-chips { padding-left: 18px; }
-  .quick-add-kind, .quick-add-repeat-note { padding-left: 0; }
+  .todo-options-kind, .todo-options-indent { padding-left: 0; }
 }
 
 /* — Notes → "Turn into goals & to-dos" and its Review screen (feature 2) — */
