@@ -542,7 +542,7 @@ const THEMES: { value: ThemePref; label: string }[] = [
 /** Light / Dark / System (color rules handoff). Per user, on every device. */
 function AppearanceSection({ theme }: { theme: ThemePref | undefined }) {
   const setTheme = useSetTheme()
-  const current = theme ?? 'system'
+  const current = theme ?? 'light'
   return (
     <section>
       <h3>Appearance</h3>

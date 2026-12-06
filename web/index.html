@@ -13,8 +13,10 @@
         try { t = localStorage.getItem('focus.theme') } catch (e) {}
         var p = location.pathname
         var light = p === '/login'
-        if (t !== 'light' && t !== 'dark')
+        // Light unless the user picked Dark, or System on a dark device.
+        if (t === 'system')
           t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        else if (t !== 'dark') t = 'light'
         document.documentElement.dataset.theme = light ? 'light' : t
       })()
     </script>

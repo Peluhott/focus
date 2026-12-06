@@ -18,9 +18,9 @@ let listening = false
 function readCached(): ThemePref {
   try {
     const v = localStorage.getItem(KEY)
-    return v === 'light' || v === 'dark' ? v : 'system'
+    return v === 'dark' || v === 'system' ? v : 'light'
   } catch {
-    return 'system'
+    return 'light'
   }
 }
 
@@ -44,9 +44,9 @@ function listen() {
 
 /** Apply (and remember) the user's choice. */
 export function applyTheme(next: ThemePref | null | undefined) {
-  pref = next === 'light' || next === 'dark' ? next : 'system'
+  pref = next === 'dark' || next === 'system' ? next : 'light'
   try {
-    if (pref === 'system') localStorage.removeItem(KEY)
+    if (pref === 'light') localStorage.removeItem(KEY)
     else localStorage.setItem(KEY, pref)
   } catch {
     // Storage off: the server copy still applies once the user loads.
@@ -59,7 +59,7 @@ export function currentThemePref(): ThemePref {
   return pref
 }
 
-/** Follow the system setting from the start (before the user loads). */
+/** Paint the cached choice (light by default) before the user loads. */
 export function initTheme() {
   listen()
   paint()
