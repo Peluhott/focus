@@ -58,7 +58,7 @@ export default function ApiKeys() {
   return (
     <section>
       <h3>API keys</h3>
-      <p style={{ maxWidth: '58ch', color: 'var(--color-neutral-800)' }}>
+      <p style={{ maxWidth: '58ch', color: 'var(--f-muted)' }}>
         Let scripts and assistants use Focus with <code>Authorization: Bearer fk_…</code>. A key
         can only do what its scopes allow, and can't change settings or manage keys.
       </p>
@@ -107,9 +107,9 @@ export default function ApiKeys() {
               >
                 <input
                   type="checkbox"
+                  className="check check-16"
                   checked={scopes.includes(scope)}
                   onChange={() => toggle(scope)}
-                  style={{ accentColor: 'var(--color-accent)' }}
                 />
                 {scope}
               </label>
@@ -127,7 +127,7 @@ export default function ApiKeys() {
           />
         </div>
         {error && (
-          <p role="alert" style={{ margin: 0, fontSize: 13, color: 'var(--color-danger, #b3261e)' }}>
+          <p role="alert" style={{ margin: 0, fontSize: 13, color: 'var(--f-red)' }}>
             {error}
           </p>
         )}
@@ -149,7 +149,7 @@ export default function ApiKeys() {
             <li
               key={k.id}
               className="flex flex-wrap items-center gap-3"
-              style={{ opacity: k.revoked_at ? 0.6 : 1, borderTop: '1px solid var(--color-divider)', paddingTop: 'var(--space-3)' }}
+              style={{ opacity: k.revoked_at ? 0.6 : 1, borderTop: '1px solid var(--f-hair)', paddingTop: 'var(--space-3)' }}
             >
               <div style={{ flex: 1, minWidth: 220 }}>
                 <div style={{ fontSize: 15 }}>

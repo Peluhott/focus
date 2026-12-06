@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, get, patch, post } from './api'
 import { rootClient } from './queryClient'
 import type { WorkspaceInfo } from './types'
+import type { ThemePref } from './theme'
 import { clearWorkspaceClients } from './workspace'
 import { workspacesKey } from './workspaces'
 import { flushPendingDeletes } from './pendingDeletes'
@@ -18,6 +19,8 @@ export type User = {
   has_password: boolean
   /** Linked to a Google account (Sign in with Google). */
   google_connected: boolean
+  /** Light / Dark / System (color rules). */
+  theme: ThemePref
 }
 
 type MeResponse = { user: User; workspaces: WorkspaceInfo[] }

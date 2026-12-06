@@ -52,7 +52,7 @@ const Someday = forwardRef<HTMLElement, { open: boolean; onToggle: () => void; f
                       </button>
                       <button
                         type="button"
-                        className="btn btn-ghost btn-icon tiny-icon muted"
+                        className="btn btn-ghost btn-danger btn-icon tiny-icon"
                         aria-label={`Delete “${t.title}”`}
                         title="Delete"
                         onClick={() => remove(t)}

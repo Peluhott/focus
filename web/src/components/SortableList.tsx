@@ -168,12 +168,12 @@ function SortableItem<T extends Item>({
   const lineShadow =
     dropEdge === 'top'
       ? grid
-        ? 'inset 3px 0 0 var(--color-accent)'
-        : 'inset 0 2px 0 var(--color-accent)'
+        ? 'inset 3px 0 0 var(--f-text)'
+        : 'inset 0 2px 0 var(--f-text)'
       : dropEdge === 'bottom'
         ? grid
-          ? 'inset -3px 0 0 var(--color-accent)'
-          : 'inset 0 -2px 0 var(--color-accent)'
+          ? 'inset -3px 0 0 var(--f-text)'
+          : 'inset 0 -2px 0 var(--f-text)'
         : undefined
 
   const handle = (

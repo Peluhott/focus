@@ -19,9 +19,11 @@ import {
   aiLimitMessage,
   useSetAiEnabled,
   useSetEmailSettings,
+  useSetTheme,
   useSetTimerMinutes,
   useSettings,
 } from '../lib/settings'
+import type { ThemePref } from '../lib/theme'
 import type { EmailSettings } from '../lib/types'
 import { useToast } from '../lib/toast'
 import { useWorkspace } from '../lib/workspace'
@@ -33,7 +35,7 @@ import {
   useWorkspaces,
 } from '../lib/workspaces'
 
-/** Settings (SETTINGS.md): Account, Workspaces, AI alignment check, Timer, Emails, API keys, Data. */
+/** Settings (SETTINGS.md): Account, Appearance, Workspaces, AI alignment check, Timer, Emails, API keys, Data. */
 export default function Settings() {
   const { data: user } = useMe()
   return (
@@ -41,6 +43,7 @@ export default function Settings() {
       <h1 className="page-title">Settings</h1>
       <div className="settings">
         {user && <AccountSection user={user} />}
+        {user && <AppearanceSection theme={user.theme} />}
         <WorkspacesSection />
         <AiSection />
         <TimerSection />
@@ -283,7 +286,7 @@ function WorkspacesSection() {
             />
             {ws.id === workspace && <span className="tag tag-neutral">Open</span>}
             <button
-              className="btn btn-ghost btn-icon muted"
+              className="btn btn-ghost btn-danger btn-icon"
               aria-label={`Delete ${ws.name}`}
               title={only ? 'You need at least one workspace.' : `Delete ${ws.name}`}
               disabled={only}
@@ -497,6 +500,7 @@ function EmailSection({ email }: { email: string }) {
             <label className="email-pref-toggle">
               <input
                 type="checkbox"
+                className="check"
                 checked={!!settings?.[e.on]}
                 disabled={disabled}
                 onChange={(ev) => save.mutate({ [e.on]: ev.target.checked })}
@@ -525,6 +529,38 @@ function EmailSection({ email }: { email: string }) {
           Email isn’t set up on the server yet. Set the AWS_* and MAIL_* variables, then restart the API and worker.
         </p>
       )}
+    </section>
+  )
+}
+
+const THEMES: { value: ThemePref; label: string }[] = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'system', label: 'System' },
+]
+
+/** Light / Dark / System (color rules handoff). Per user, on every device. */
+function AppearanceSection({ theme }: { theme: ThemePref | undefined }) {
+  const setTheme = useSetTheme()
+  const current = theme ?? 'system'
+  return (
+    <section>
+      <h3>Appearance</h3>
+      <p className="settings-copy">System follows your device's light or dark setting.</p>
+      <div className="seg settings-theme" role="radiogroup" aria-label="Theme">
+        {THEMES.map((t) => (
+          <label key={t.value} className="seg-opt">
+            <input
+              type="radio"
+              name="theme"
+              value={t.value}
+              checked={current === t.value}
+              onChange={() => setTheme.mutate({ theme: t.value })}
+            />
+            {t.label}
+          </label>
+        ))}
+      </div>
     </section>
   )
 }

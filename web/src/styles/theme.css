@@ -1,0 +1,73 @@
+/* Focus color rules (docs/Focus App prototype/design_handoff_focus_color_rules).
+   Every color has one job: neutral base; one accent for the primary action
+   (and "Help me start", focus rings); green = done/progress; amber = needs
+   attention; red = errors and delete only. Same names in both themes.
+   - Never use --f-icon / --f-line for text (3.9:1 fails body text).
+   - Never use --f-hair for anything that carries meaning.
+   - Magenta (--color-accent-2-*) is retired from the app UI. */
+
+:root, [data-theme='light'] {
+  color-scheme: light;
+  --f-bg: #f3f2f2;
+  --f-side: #eae9e9;
+  --f-raised: #dedcdc;
+  --f-hair: #d7d3d3;
+  --f-line: #7d7979;
+  --f-text: #201e1d;
+  --f-muted: #605d5d;
+  --f-icon: #7d7979;
+  --f-accent: #006786;
+  --f-accent-soft: #e2f3fb;
+  --f-on-accent: #ffffff;
+  --f-green: #246e3a;
+  --f-green-soft: #d9f3dd;
+  --f-on-green: #ffffff;
+  --f-amber: #8d5406;
+  --f-amber-soft: #feedc9;
+  --f-red: #b02b27;
+  --f-red-soft: #ffe7e4;
+  --f-shadow: 0 1px 2px rgba(45, 43, 43, .12), 0 12px 32px rgba(45, 43, 43, .14);
+  --f-shadow-sm: 0 1px 2px rgba(45, 43, 43, .12), 0 3px 10px rgba(45, 43, 43, .1);
+  --f-backdrop: rgba(32, 30, 29, .32);
+  --f-check-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --f-bg: #1f1c1b;
+  --f-side: #292625;
+  --f-raised: #332f2e;
+  --f-hair: #3d3937;
+  --f-line: #918b88;
+  --f-text: #edeae8;
+  --f-muted: #b5b0ae;
+  --f-icon: #918b88;
+  --f-accent: #64c4f0;
+  --f-accent-soft: #183745;
+  --f-on-accent: #031e29;
+  --f-green: #83d494;
+  --f-green-soft: #1f3724;
+  --f-on-green: #0e2414;
+  --f-amber: #f0be67;
+  --f-amber-soft: #402f17;
+  --f-red: #f7857d;
+  --f-red-soft: #462623;
+  --f-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .3);
+  --f-shadow-sm: 0 1px 2px rgba(0, 0, 0, .3), 0 3px 10px rgba(0, 0, 0, .25);
+  --f-backdrop: rgba(0, 0, 0, .5);
+  --f-check-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230e2414' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Broadsheet's base names follow the theme. Declared on every [data-theme]
+   (not only :root) so a forced-light wrapper (Landing, Login) recomputes them. */
+:root, [data-theme] {
+  --color-bg: var(--f-bg);
+  --color-surface: var(--f-side);
+  --color-text: var(--f-text);
+  --color-accent: var(--f-accent);
+  --color-divider: var(--f-hair);
+  --shadow-sm: var(--f-shadow-sm);
+  --shadow-md: var(--f-shadow-sm);
+  --shadow-lg: var(--f-shadow);
+  color: var(--f-text);
+}

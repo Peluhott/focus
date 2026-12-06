@@ -50,6 +50,8 @@ const view = async (user: User, workspace: Workspace) => {
     email_due_today_at: user.emailDueTodayAt,
     email_due_tomorrow_at: user.emailDueTomorrowAt,
     email_weekly_at: user.emailWeeklyAt,
+    // Light / Dark / System (the user's, on every device).
+    theme: user.theme,
   }
 }
 
@@ -112,6 +114,7 @@ export default class SettingsController {
       user.emailDueTomorrowAt = input.email_due_tomorrow_at
     }
     if (input.email_weekly_at !== undefined) user.emailWeeklyAt = input.email_weekly_at
+    if (input.theme !== undefined) user.theme = input.theme
     if (input.last_workspace_id !== undefined) {
       const own = await Workspace.query()
         .where('user_id', user.id)

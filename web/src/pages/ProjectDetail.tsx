@@ -193,7 +193,7 @@ export default function ProjectDetail() {
 
       <div style={{ marginTop: 'var(--space-8)' }}>
         <button
-          className="btn btn-ghost muted"
+          className="btn btn-ghost btn-danger"
           onClick={() => {
             // Delete with Undo (UNDO.md); Undo brings it back on the Projects list.
             remove({ id, title: project.title || 'Untitled project' })
@@ -268,7 +268,7 @@ function TaskRow({ task, handle }: { task: Task; handle?: ReactNode }) {
           </button>
         )}
         <button
-          className="btn btn-ghost btn-icon row-icon muted"
+          className="btn btn-ghost btn-danger btn-icon row-icon"
           aria-label="Delete task"
           disabled={!saved}
           onClick={() => remove(task)}

@@ -49,5 +49,6 @@
 }
 
 /* Unlayered, so it wins over Tailwind's preflight (which lives in @layer base). */
+@import './theme.css';
 @import './broadsheet.css';
 @import './app.css';

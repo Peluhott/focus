@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react
 import { QueryClientProvider } from '@tanstack/react-query'
 import { patch } from './lib/api'
 import { meKey, useMe, wasSignedIn, type User } from './lib/auth'
+import { useUserTheme } from './lib/theme'
 import {
   dropWorkspaceClient,
   setCurrentWorkspace,
@@ -51,6 +52,7 @@ function RequireAuth() {
  * state (open rows, searches, inputs) and swaps every query at once.
  */
 function WorkspaceShell({ user }: { user: User }) {
+  useUserTheme(user.theme)
   const { data: list = [] } = useWorkspaces()
   const [workspace, setWorkspace] = useState<Workspace>(() => {
     // An email link names the workspace its to-do is in (?ws=).

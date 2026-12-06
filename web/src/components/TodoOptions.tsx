@@ -111,6 +111,7 @@ export default function TodoOptions({
         <label className="repeat-toggle" onMouseDown={keepFocus}>
           <input
             type="checkbox"
+            className="check"
             role="switch"
             checked={recurring}
             onChange={(e) => set({ recurring: e.target.checked })}

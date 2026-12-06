@@ -97,7 +97,7 @@ export default function Notes() {
       </button>
       <button
         type="button"
-        className="btn btn-ghost btn-icon tiny-icon muted note-row-delete"
+        className="btn btn-ghost btn-danger btn-icon tiny-icon note-row-delete"
         aria-label={`Delete ${note.title || 'untitled note'}`}
         disabled={isTemp(note.id)}
         onClick={() => onDelete(note)}

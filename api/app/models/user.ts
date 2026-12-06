@@ -18,6 +18,9 @@ const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
 export const FOCUS_LIMITS = [3, 5, 7] as const
 export type FocusLimit = (typeof FOCUS_LIMITS)[number]
 
+export const THEMES = ['light', 'dark', 'system'] as const
+export type Theme = (typeof THEMES)[number]
+
 export default class User extends compose(AppBaseModel, AuthFinder) {
   @column({ isPrimary: true })
   declare id: number
@@ -57,6 +60,10 @@ export default class User extends compose(AppBaseModel, AuthFinder) {
   /** IANA timezone the web app reports; reminder emails wait until it's known. */
   @column()
   declare timezone: string | null
+
+  /** Light / Dark / System (color rules); the web resolves "system" from the device. */
+  @column()
+  declare theme: Theme
 
   /** Reminder emails (services/email): each on/off, and its local send time "HH:MM". */
   @column()

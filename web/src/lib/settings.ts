@@ -5,6 +5,8 @@ import { meKey, type User } from './auth'
 import { useOptimisticMutation } from './optimistic'
 import { todosKey } from './todos'
 import type { EmailSettings, Settings } from './types'
+import { applyTheme, type ThemePref } from './theme'
+import { rootClient } from './queryClient'
 
 /** Per workspace (each workspace has its own client), so ai_enabled is this workspace's. */
 export const settingsKey = ['settings'] as const
@@ -107,4 +109,19 @@ export function aiLimitMessage(settings: Settings | undefined): string | null {
   return settings.ai_limit === 'user'
     ? `You've used this month's AI allowance. Alignment checks, hints and goal suggestions pause until ${resets}. Everything else works as usual.`
     : `AI is paused for everyone this month: Focus has used its AI budget. It's back on ${resets}. Everything else works as usual.`
+}
+
+/** Settings → Appearance: Light / Dark / System (user level). Applies at once. */
+export function useSetTheme() {
+  return useOptimisticMutation<Settings, { theme: ThemePref }, Settings>({
+    scope: 'settings',
+    queryKey: () => settingsKey,
+    mutationFn: ({ theme }) => patch<Settings>('/settings', { theme }),
+    apply: (old, { theme }) => ({ ...old, theme }),
+    alsoApply: (qc, { theme }) => {
+      applyTheme(theme)
+      qc.setQueryData<User | null>(meKey, (u) => (u ? { ...u, theme } : u))
+      rootClient.setQueryData<User | null>(meKey, (u) => (u ? { ...u, theme } : u))
+    },
+  })
 }

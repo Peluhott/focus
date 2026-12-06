@@ -92,6 +92,8 @@ export type Settings = {
   email_due_today_at: string
   email_due_tomorrow_at: string
   email_weekly_at: string
+  /** Light / Dark / System (user level). */
+  theme: 'light' | 'dark' | 'system'
 }
 
 export type EmailSettings = Pick<

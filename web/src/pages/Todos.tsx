@@ -481,7 +481,7 @@ function TodoRow({
   const badges = status === 'aligned' && (
     <>
       {(todo.match_level === 'several' || todo.match_level === 'all') && (
-        <span className={`tag match-label match-${todo.match_level}`}>
+        <span className={`tag tag-neutral match-label match-${todo.match_level}`}>
           {todo.match_level === 'all' ? 'All goals' : `${matches.length} goals`}
         </span>
       )}
@@ -510,7 +510,11 @@ function TodoRow({
   )
 
   const hasMeta =
-    recurring || (!multiMatch && !!badges) || status === 'error' || (!!todo.date && !recurring)
+    recurring ||
+    (!multiMatch && !!badges) ||
+    status === 'error' ||
+    status === 'unaligned' ||
+    (!!todo.date && !recurring)
 
   /** Delete now; the toast's Undo puts it back where it was (UNDO.md). */
   const onDelete = () => remove(todo)
@@ -646,6 +650,12 @@ function TodoRow({
           </span>
         )}
         {!multiMatch && badges}
+        {status === 'unaligned' && (
+          <span className="tag chip-amber align-chip">
+            <WarningIcon size={15} weight="duotone" aria-hidden />
+            <span className="align-chip-name">Not tied to a goal</span>
+          </span>
+        )}
         {status === 'error' && (
           <button
             className="btn btn-ghost retry-link"
@@ -696,7 +706,7 @@ function TodoRow({
           <button className="btn btn-ghost flag-action" onClick={() => setLinking(true)}>
             Link to…
           </button>
-          <button className="btn btn-ghost flag-action muted" disabled={!saved} onClick={onDelete}>
+          <button className="btn btn-ghost btn-danger flag-action" disabled={!saved} onClick={onDelete}>
             <TrashIcon aria-hidden />
             Delete
           </button>
@@ -745,6 +755,7 @@ function TodoRow({
             <label className="repeat-toggle">
               <input
                 type="checkbox"
+                className="check"
                 role="switch"
                 checked={recurring}
                 onChange={(e) => onRepeat(e.target.checked)}
@@ -758,7 +769,7 @@ function TodoRow({
                 Link to…
               </button>
             )}
-            <button className="btn btn-ghost push-right muted" onClick={onDelete}>
+            <button className="btn btn-ghost btn-danger push-right" onClick={onDelete}>
               <TrashIcon size={16} aria-hidden />
               Delete
             </button>

@@ -5,6 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Focus</title>
+    <script>
+      // Theme before first paint (lib/theme.ts keeps the same key). Signed-out
+      // pages (/login) are always light.
+      ;(function () {
+        var t = null
+        try { t = localStorage.getItem('focus.theme') } catch (e) {}
+        var p = location.pathname
+        var light = p === '/login'
+        if (t !== 'light' && t !== 'dark')
+          t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = light ? 'light' : t
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

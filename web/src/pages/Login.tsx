@@ -14,6 +14,7 @@ import {
 import Landing from '../components/Landing'
 import { ApiError } from '../lib/api'
 import { setSignedInHint, useLogin, useMe, useSignup } from '../lib/auth'
+import { useForcedLightTheme } from '../lib/theme'
 
 type Mode = 'login' | 'signup'
 
@@ -65,6 +66,7 @@ function errorText(error: unknown, mode: Mode): string {
  * "Forgot it?" stays hidden until there's a reset flow.
  */
 export default function Login() {
+  useForcedLightTheme()
   const { data: user } = useMe()
   const location = useLocation()
   const [params, setParams] = useSearchParams()

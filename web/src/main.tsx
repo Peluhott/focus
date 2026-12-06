@@ -6,7 +6,10 @@ import { IconContext } from '@phosphor-icons/react'
 import App from './App'
 import { ToastProvider } from './components/Toast'
 import { rootClient } from './lib/queryClient'
+import { initTheme } from './lib/theme'
 import './styles/index.css'
+
+initTheme()
 
 
 createRoot(document.getElementById('root')!).render(

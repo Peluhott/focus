@@ -8,6 +8,7 @@ import {
   NoteIcon,
   PlusIcon,
   TargetIcon,
+  WarningIcon,
 } from '@phosphor-icons/react'
 import { activeOf, useGoals } from '../lib/goals'
 import { useProjects } from '../lib/projects'
@@ -164,7 +165,10 @@ function GoalFilters({ goals, todos }: { goals: Goal[] | undefined; todos: Todo[
             if (location.pathname !== '/todos') navigate('/todos')
           }}
         >
-          <span className="side-filter-name">{f.label}</span>
+          <span className="side-filter-name">
+            {f.key === 'none' && <WarningIcon className="side-filter-warn" size={15} weight="duotone" aria-hidden />}
+            {f.label}
+          </span>
           <span className="side-filter-count">{todos.filter((t) => matchesFilter(t, f.key)).length}</span>
         </button>
       ))}

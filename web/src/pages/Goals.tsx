@@ -315,7 +315,7 @@ export default function Goals() {
                     <ArrowCounterClockwiseIcon size={16} aria-hidden />
                     Restore
                   </button>
-                  <button className="btn btn-ghost muted" onClick={() => deleteGoal(goal)}>
+                  <button className="btn btn-ghost btn-danger" onClick={() => deleteGoal(goal)}>
                     <TrashIcon size={16} aria-hidden />
                     Delete
                   </button>
@@ -479,7 +479,7 @@ function GoalColumn({
                   <ArchiveIcon aria-hidden />
                   Archive
                 </button>
-                <button type="button" role="menuitem" className="menu-item" onClick={pick(onDelete)}>
+                <button type="button" role="menuitem" className="menu-item is-danger" onClick={pick(onDelete)}>
                   <TrashIcon aria-hidden />
                   Delete
                 </button>

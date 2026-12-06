@@ -153,7 +153,14 @@ function MonthGrid({ first, today, byDay }: DayProps) {
             aria-current={isToday ? 'date' : undefined}
             aria-hidden={inMonth ? undefined : true}
           >
-            <span className="cal-num">{d.getDate()}</span>
+            {isToday ? (
+              <span className="cal-num-row">
+                <span className="cal-num">{d.getDate()}</span>
+                <span className="cal-today-label">Today</span>
+              </span>
+            ) : (
+              <span className="cal-num">{d.getDate()}</span>
+            )}
             {items.slice(0, PER_DAY).map((e) => (
               <Item key={e.id} entry={e} today={today} />
             ))}

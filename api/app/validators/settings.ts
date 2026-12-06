@@ -1,6 +1,6 @@
 import vine from '@vinejs/vine'
 import { DateTime } from 'luxon'
-import { FOCUS_LIMITS } from '#models/user'
+import { FOCUS_LIMITS, THEMES } from '#models/user'
 
 /** A zone luxon (and so the email scheduler) understands, e.g. "America/New_York". */
 const validTimezone = vine.createRule((value, _options, field) => {
@@ -31,5 +31,7 @@ export const updateSettingsValidator = vine.compile(
     email_due_today_at: clock().optional(),
     email_due_tomorrow_at: clock().optional(),
     email_weekly_at: clock().optional(),
+    /** Light / Dark / System (user level). */
+    theme: vine.enum(THEMES).optional(),
   })
 )

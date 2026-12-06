@@ -342,7 +342,7 @@ export default function ProjectFiles({ projectId }: { projectId: number }) {
               <IconButton label="Rename" onClick={() => setRenaming(file.id)}>
                 <PencilSimpleIcon size={18} aria-hidden />
               </IconButton>
-              <IconButton label="Delete" onClick={() => remove(file)}>
+              <IconButton label="Delete" danger onClick={() => remove(file)}>
                 <TrashIcon size={18} aria-hidden />
               </IconButton>
             </div>
@@ -357,9 +357,24 @@ export default function ProjectFiles({ projectId }: { projectId: number }) {
   )
 }
 
-function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+function IconButton({
+  label,
+  onClick,
+  danger,
+  children,
+}: {
+  label: string
+  onClick: () => void
+  danger?: boolean
+  children: ReactNode
+}) {
   return (
-    <button className="btn btn-ghost btn-icon file-action" aria-label={label} title={label} onClick={onClick}>
+    <button
+      className={`btn btn-ghost btn-icon file-action${danger ? ' btn-danger' : ''}`}
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
       {children}
     </button>
   )
@@ -375,8 +390,8 @@ function ErrorLine({
   children?: ReactNode
 }) {
   return (
-    <div role="alert" className="files-error">
-      <WarningCircleIcon size={18} aria-hidden style={{ flex: 'none' }} />
+    <div role="alert" className="error-banner files-error">
+      <WarningCircleIcon size={18} weight="duotone" aria-hidden />
       <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{message}</span>
       {children}
       {onDismiss && (
