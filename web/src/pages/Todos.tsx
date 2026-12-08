@@ -475,9 +475,8 @@ function TodoRow({
   const recurring = todo.recurring
   const checkedToday = doneToday(todo, today)
 
-  // Goal badges. With 2+ goals they get a line of their own under the title,
-  // so the title keeps the row's width instead of wrapping around them.
-  const multiMatch = matches.length >= 2
+  // Goal badges (one goal or several) get a line of their own under the
+  // title, so the title keeps the row's width instead of wrapping around them.
   const badges = status === 'aligned' && (
     <>
       {(todo.match_level === 'several' || todo.match_level === 'all') && (
@@ -511,7 +510,6 @@ function TodoRow({
 
   const hasMeta =
     recurring ||
-    (!multiMatch && !!badges) ||
     status === 'error' ||
     status === 'unaligned' ||
     (!!todo.date && !recurring)
@@ -649,7 +647,6 @@ function TodoRow({
             )}
           </span>
         )}
-        {!multiMatch && badges}
         {status === 'unaligned' && (
           <span className="tag chip-amber align-chip">
             <WarningIcon size={15} weight="duotone" aria-hidden />
@@ -692,7 +689,7 @@ function TodoRow({
           {recurring ? <DotsThreeIcon size={18} aria-hidden /> : <CalendarBlankIcon size={18} aria-hidden />}
         </button>
       </div>
-      {multiMatch && badges && <div className="match-line">{badges}</div>}
+      {badges && matches.length > 0 && <div className="match-line">{badges}</div>}
       {hintOpen && saved && <HintCard todo={todo} onClose={onToggleHint} />}
       {status === 'unaligned' && (
         <div className="flag-line">

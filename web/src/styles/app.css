@@ -75,12 +75,38 @@ html { scroll-padding-top: 64px; }
   padding: 8px 10px; border-radius: var(--radius-sm); text-decoration: none;
   font-size: 17px; color: var(--f-text);
 }
+button.side-item {
+  width: 100%; border: 0; background: transparent; font: inherit; font-size: 17px;
+  text-align: left; cursor: pointer;
+}
+button.side-item:disabled { cursor: default; opacity: 0.6; }
 .side-item:hover { background: var(--f-raised); color: var(--f-text); text-decoration: none; }
 .side-item[aria-current='page'] { background: var(--f-raised); font-weight: 600; }
 .side-icon { flex: none; width: 20px; height: 20px; color: var(--f-icon); }
 .side-item[aria-current='page'] .side-icon { color: var(--f-text); }
 .side-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side-count { flex: none; font-size: 14px; font-weight: 400; color: var(--f-muted); }
+/* Account (Settings, Send feedback, Sign out) sits at the bottom of the sidebar. */
+.side-account { margin-top: auto; }
+.side-email {
+  padding: 0 10px 4px; font-size: 13px; color: var(--f-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* "Add to-do" (Quick add) at the top of the sidebar: labelled and neutral. */
+.quick-add-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; box-sizing: border-box;
+  padding: 8px 10px; border: 0; border-radius: var(--radius-sm); cursor: pointer; flex: none;
+  font: inherit; font-size: 17px; font-weight: 600; text-align: left;
+  background: var(--f-bg); color: var(--f-text); box-shadow: inset 0 0 0 1px var(--f-line);
+}
+.quick-add-btn:hover { background: var(--f-raised); }
+.quick-add-btn-icon { flex: none; }
+.quick-add-btn-label { flex: 1; min-width: 0; white-space: nowrap; }
+.quick-add-btn-key {
+  flex: none; min-width: 22px; padding: 1px 6px; border-radius: 4px; text-align: center;
+  font-family: inherit; font-size: 12px; font-weight: 400; color: var(--f-muted);
+  box-shadow: inset 0 0 0 1px var(--f-hair);
+}
 /* The goal filter under To-dos, on a 1px tree line. */
 .side-filters {
   display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0;
@@ -116,20 +142,15 @@ html { scroll-padding-top: 64px; }
   .shell-body { background: none; }
   .sidebar { background: var(--f-side); padding-bottom: var(--space-3); }
   .side-nav { flex: 1 1 220px; }
-  .side-label { display: none; }
-}
-.account { position: relative; flex: none; }
-.account-avatar {
-  width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer;
-  display: grid; place-items: center; padding: 0;
-  background: var(--f-raised); color: var(--f-text);
-  font-family: var(--font-heading); font-size: 16px; font-weight: 600;
-}
-.account-avatar:hover { background: var(--f-hair); }
-.account-menu { right: 0; top: calc(100% + 10px); z-index: 36; width: 230px; }
-.account-email {
-  font-size: 13px; color: var(--f-muted); padding: 8px 10px 6px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  .side-label, .side-email { display: none; }
+  .side-account { margin-top: 0; }
+  /* Phones: the sidebar scrolls away, so Add to-do is a fixed pill. */
+  .quick-add-btn {
+    position: fixed; right: 16px; bottom: 20px; z-index: 39; width: auto;
+    padding: 10px 18px 10px 14px; border-radius: 999px;
+    background: var(--f-raised); box-shadow: inset 0 0 0 1px var(--f-line), var(--f-shadow);
+  }
+  .quick-add-btn-key { display: none; }
 }
 /* Shared popup menu (account, goal ⋯). */
 .menu {
@@ -507,10 +528,11 @@ html { scroll-padding-top: 64px; }
 .align-chip { gap: 5px; max-width: 220px; flex: 0 1 auto; min-width: 0; }
 .align-chip svg { flex: none; }
 .align-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Multi-goal matching: no row tint (green means done/progress only); the
-   "2 goals" / "All goals" label is a neutral chip. */
+/* Multi-goal matching: a to-do serving 2+ goals (or all of them) gets one
+   light green tint; the "2 goals" / "All goals" label is a neutral chip. */
+.todo-row.is-match-several, .todo-row.is-match-all { background: var(--f-match-soft); border-left-color: var(--f-match-edge); }
 .match-label { flex: none; white-space: nowrap; }
-/* 2+ goals: the badges sit on their own line, lined up with the title. */
+/* Goal badges sit on their own line under the title, lined up with it. */
 .match-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 4px 60px; }
 .match-line .align-chip { max-width: 200px; }
 /* Phones: less indent under the row, so the reason, badges and panel keep their width. */
@@ -1364,11 +1386,6 @@ html { scroll-padding-top: 64px; }
 .someday-empty { margin: 0; padding-left: 26px; font-size: 14px; color: var(--f-muted); }
 
 /* — Quick add (quick-add & note-sort handoff, feature 1) — */
-.quick-add-fab {
-  position: fixed; right: clamp(20px, 5vw, 64px); bottom: 24px; z-index: 39;
-  width: 56px; height: 56px; border-radius: 50%; box-shadow: var(--f-shadow);
-  color: var(--f-on-accent);
-}
 .quick-add-dialog { top: 12vh; width: min(600px, 100vw - 32px); display: flex; flex-direction: column; }
 .quick-add-row { display: flex; align-items: center; gap: 12px; padding: 18px 18px 8px; }
 .quick-add-icon { flex: none; color: var(--f-icon); }

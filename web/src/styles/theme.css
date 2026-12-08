@@ -21,6 +21,8 @@
   --f-on-accent: #ffffff;
   --f-green: #246e3a;
   --f-green-soft: #d9f3dd;
+  --f-match-soft: #eef7e8;
+  --f-match-edge: #9fcf86;
   --f-on-green: #ffffff;
   --f-amber: #8d5406;
   --f-amber-soft: #feedc9;
@@ -47,6 +49,8 @@
   --f-on-accent: #031e29;
   --f-green: #83d494;
   --f-green-soft: #1f3724;
+  --f-match-soft: #1c2b1f;
+  --f-match-edge: #4d7d56;
   --f-on-green: #0e2414;
   --f-amber: #f0be67;
   --f-amber-soft: #402f17;

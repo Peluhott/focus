@@ -14,11 +14,27 @@ import TodoOptions from './TodoOptions'
 import { draftToNewTodo, EMPTY_DRAFT, type TodoDraft } from '../lib/todoDraft'
 
 /**
- * Quick add (quick-add & note-sort handoff, feature 1): the round + in the
- * bottom-right corner of every signed-in page, and the Q key, open a small
- * dialog that saves a to-do without leaving the page. It's an extra way in:
- * the same create path as the To-dos page (useAddTodo), but the new to-do
- * goes to the end of the list so it never jumps ahead of your order.
+ * "Add to-do" at the top of the sidebar (a fixed pill on phones). Lives in
+ * the sidebar; the dialog it opens is rendered by QuickAdd at the shell root.
+ */
+export function QuickAddButton() {
+  return (
+    <button type="button" className="quick-add-btn" title="Add a to-do from any page · Q" onClick={openQuickAdd}>
+      <PlusIcon size={18} weight="bold" className="quick-add-btn-icon" aria-hidden />
+      <span className="quick-add-btn-label">Add to-do</span>
+      <kbd className="quick-add-btn-key" aria-hidden>
+        Q
+      </kbd>
+    </button>
+  )
+}
+
+/**
+ * Quick add (quick-add & note-sort handoff, feature 1): the "Add to-do"
+ * button (QuickAddButton) and the Q key open a small dialog that saves a
+ * to-do without leaving the page. It's an extra way in: the same create path
+ * as the To-dos page (useAddTodo), but the new to-do goes to the end of the
+ * list so it never jumps ahead of your order.
  */
 export default function QuickAdd() {
   const overlay = useOverlay()
@@ -76,20 +92,7 @@ export default function QuickAdd() {
     })
   }
 
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-primary btn-icon quick-add-fab"
-        aria-label="Quick add (Q)"
-        title="Quick add · Q"
-        onClick={openQuickAdd}
-      >
-        <PlusIcon size={26} aria-hidden />
-      </button>
-      {open && <QuickAddDialog onSave={save} />}
-    </>
-  )
+  return open ? <QuickAddDialog onSave={save} /> : null
 }
 
 function QuickAddDialog({ onSave }: { onSave: (todo: Omit<NewTodo, 'tempId' | 'at'>) => void }) {
