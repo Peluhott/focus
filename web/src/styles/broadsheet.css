@@ -330,8 +330,11 @@ select.input { cursor: pointer; }
   padding: 3px 8px; border-radius: var(--radius-md);
 }
 .tag svg { flex: none; }
-.tag-neutral, .tag-accent { background: var(--f-raised); color: var(--f-text); }
-.tag-neutral svg, .tag-accent svg { color: var(--f-icon); }
+.tag-neutral { background: var(--f-raised); color: var(--f-text); }
+.tag-neutral svg { color: var(--f-icon); }
+/* Goal chips (and an active project's status) carry a light accent hue. */
+.tag-accent { background: var(--f-accent-soft); color: var(--f-accent-ink); }
+.tag-accent svg { color: var(--f-accent); }
 .chip-amber, .tag-amber { background: var(--f-amber-soft); color: var(--f-amber); }
 .chip-amber svg, .tag-amber svg { color: var(--f-amber); }
 .chip-green, .tag-green { background: var(--f-green-soft); color: var(--f-green); }

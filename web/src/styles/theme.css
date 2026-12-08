@@ -4,7 +4,9 @@
    attention; red = errors and delete only. Same names in both themes.
    - Never use --f-icon / --f-line for text (3.9:1 fails body text).
    - Never use --f-hair for anything that carries meaning.
-   - Magenta (--color-accent-2-*) is retired from the app UI. */
+   - Magenta (--color-accent-2-*) is retired from the app UI.
+   - User's call: the accent also comes back as a light hue on goal chips,
+     sidebar icons, the timer and the feedback button (--f-accent-soft/-ink). */
 
 :root, [data-theme='light'] {
   color-scheme: light;
@@ -18,6 +20,7 @@
   --f-icon: #7d7979;
   --f-accent: #006786;
   --f-accent-soft: #e2f3fb;
+  --f-accent-ink: #004961;
   --f-on-accent: #ffffff;
   --f-green: #246e3a;
   --f-green-soft: #d9f3dd;
@@ -46,6 +49,7 @@
   --f-icon: #918b88;
   --f-accent: #64c4f0;
   --f-accent-soft: #183745;
+  --f-accent-ink: #a9def7;
   --f-on-accent: #031e29;
   --f-green: #83d494;
   --f-green-soft: #1f3724;
