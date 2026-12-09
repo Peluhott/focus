@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { patch } from './lib/api'
-import { meKey, useMe, wasSignedIn, type User } from './lib/auth'
+import { meKey, useMe, type User } from './lib/auth'
 import { useUserTheme } from './lib/theme'
 import {
   dropWorkspaceClient,
@@ -28,6 +28,7 @@ import Notes from './pages/Notes'
 import NoteReview from './pages/NoteReview'
 import EmailAction from './pages/EmailAction'
 import Unsubscribe from './pages/Unsubscribe'
+import Privacy from './pages/Privacy'
 
 function RequireAuth() {
   const { data: user, isPending, isError, refetch } = useMe()
@@ -35,11 +36,8 @@ function RequireAuth() {
   const location = useLocation()
   // Keep the query too: an email link (/todos?focus=…&ws=…) opens after signing in.
   const toLogin = <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
-  if (isPending) {
-    // Not signed in here last time: show the landing now rather than wait for
-    // the API to wake. /auth/me keeps going; Login sends a signed-in user on.
-    return wasSignedIn() ? <BootScreen /> : toLogin
-  }
+  // Signed in or not, wait for the API to wake before showing anything.
+  if (isPending) return <BootScreen />
   if (isError) return <BootScreen error onRetry={() => refetch()} />
   if (!user) return toLogin
   if (!workspaces.data?.length) return <BootScreen />
@@ -131,6 +129,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      {/* Static: shows without waiting on the API. */}
+      <Route path="/privacy" element={<Privacy />} />
       {/* Reminder email links: no login needed (the token is the permission). */}
       <Route path="/a/:token" element={<EmailAction />} />
       <Route path="/unsubscribe/:token" element={<Unsubscribe />} />

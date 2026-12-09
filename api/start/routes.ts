@@ -72,6 +72,7 @@ router
         router.get('settings', [SettingsController, 'show'])
         router.patch('settings', [SettingsController, 'update'])
         router.patch('account', [AccountController, 'update'])
+        router.delete('account', [AccountController, 'destroy'])
         router.get('export', [ExportController, 'show'])
         router.post('feedback', [FeedbackController, 'store'])
         /** Notes → "Turn into goals & to-dos" (writes goals and to-dos too, so no API keys). */

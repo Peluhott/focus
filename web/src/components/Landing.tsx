@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ArrowsClockwiseIcon,
   BriefcaseIcon,
@@ -303,7 +304,10 @@ export default function Landing({ onAuth }: { onAuth: (mode: Mode) => void }) {
 
       <footer className="landing-footer">
         <span className="landing-footer-mark">Focus</span>
-        <span>© 2026</span>
+        <span className="landing-footer-links">
+          <Link to="/privacy">Privacy</Link>
+          <span>© 2026 sedanodev</span>
+        </span>
       </footer>
     </div>
   )

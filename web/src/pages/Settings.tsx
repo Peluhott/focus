@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   CheckIcon,
   DownloadSimpleIcon,
@@ -13,7 +13,7 @@ import ApiKeys from '../components/ApiKeys'
 import ConfirmDialog, { type ConfirmRequest } from '../components/ConfirmDialog'
 import InlineInput from '../components/InlineInput'
 import SortableList from '../components/SortableList'
-import { useLogout, useMe, useUpdateAccount, type AccountPatch, type User } from '../lib/auth'
+import { useDeleteAccount, useLogout, useMe, useUpdateAccount, type AccountPatch, type User } from '../lib/auth'
 import { errorMessage } from '../lib/optimistic'
 import {
   aiLimitMessage,
@@ -35,7 +35,13 @@ import {
   useWorkspaces,
 } from '../lib/workspaces'
 
-/** Settings (SETTINGS.md): Account, Appearance, Workspaces, AI alignment check, Timer, Emails, API keys, Data. */
+/**
+ * Reminder emails are hidden until sending is turned on (the API side stays).
+ * Flip to bring back Settings → Emails.
+ */
+const EMAILS_ON = false
+
+/** Settings (SETTINGS.md): Account, Appearance, Workspaces, AI alignment check, Timer, Emails, API keys, Data, Delete account. */
 export default function Settings() {
   const { data: user } = useMe()
   return (
@@ -47,7 +53,7 @@ export default function Settings() {
         <WorkspacesSection />
         <AiSection />
         <TimerSection />
-        {user && <EmailSection email={user.email} />}
+        {EMAILS_ON && user && <EmailSection email={user.email} />}
         <ApiKeys />
         <section>
           <h3>Data</h3>
@@ -57,7 +63,11 @@ export default function Settings() {
             <DownloadSimpleIcon size={16} aria-hidden />
             Export all
           </a>
+          <p className="settings-help" style={{ marginTop: 'var(--space-3)' }}>
+            How Focus handles your data: <Link to="/privacy">Privacy Policy</Link>
+          </p>
         </section>
+        {user && <DeleteAccountSection user={user} />}
       </div>
     </section>
   )
@@ -561,6 +571,87 @@ function AppearanceSection({ theme }: { theme: ThemePref | undefined }) {
           </label>
         ))}
       </div>
+    </section>
+  )
+}
+
+/**
+ * Delete account: everything, in every workspace, for good. Asks for the
+ * password, or for "DELETE" typed out on an account without one (Google).
+ */
+function DeleteAccountSection({ user }: { user: User }) {
+  const remove = useDeleteAccount()
+  const [open, setOpen] = useState(false)
+  const [value, setValue] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const hasPassword = user.has_password
+  const ready = hasPassword ? value !== '' : value.trim() === 'DELETE'
+
+  function close() {
+    setOpen(false)
+    setValue('')
+    setError(null)
+  }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (!ready || remove.isPending) return
+    setError(null)
+    remove.mutate(hasPassword ? { password: value } : { confirm: value.trim() }, {
+      onError: (err) => {
+        setValue('')
+        setError(errorMessage(err))
+      },
+    })
+  }
+
+  return (
+    <section className="settings-danger">
+      <h3>Delete account</h3>
+      <p className="settings-copy">
+        Deletes your account and everything in it: every workspace, goal, project, to-do, note and file, plus any
+        feedback you've sent. This can't be undone. Export your data first if you want a copy.
+      </p>
+      {!open ? (
+        <button type="button" className="btn btn-secondary btn-danger" onClick={() => setOpen(true)}>
+          <TrashIcon size={16} aria-hidden />
+          Delete account…
+        </button>
+      ) : (
+        <form className="settings-danger-form" onSubmit={onSubmit} noValidate>
+          <div className="field">
+            <label htmlFor="delete-confirm">
+              {hasPassword ? 'Enter your password to confirm' : 'Type DELETE to confirm'}
+            </label>
+            <input
+              id="delete-confirm"
+              className="input"
+              type={hasPassword ? 'password' : 'text'}
+              autoComplete={hasPassword ? 'current-password' : 'off'}
+              autoFocus
+              value={value}
+              onChange={(e) => {
+                setValue(e.target.value)
+                setError(null)
+              }}
+            />
+          </div>
+          {error && (
+            <p className="settings-error" role="alert">
+              <WarningCircleIcon size={18} aria-hidden />
+              {error}
+            </p>
+          )}
+          <div className="settings-actions">
+            <button className="btn btn-secondary btn-danger" type="submit" disabled={!ready || remove.isPending}>
+              {remove.isPending ? 'Deleting…' : 'Delete my account'}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={close} disabled={remove.isPending}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
     </section>
   )
 }

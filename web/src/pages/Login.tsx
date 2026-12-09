@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeftIcon,
   ArrowsClockwiseIcon,
@@ -13,7 +13,8 @@ import {
 } from '@phosphor-icons/react'
 import Landing from '../components/Landing'
 import { ApiError } from '../lib/api'
-import { setSignedInHint, useLogin, useMe, useSignup } from '../lib/auth'
+import BootScreen from '../components/BootScreen'
+import { useLogin, useMe, useSignup } from '../lib/auth'
 import { useForcedLightTheme } from '../lib/theme'
 
 type Mode = 'login' | 'signup'
@@ -67,7 +68,7 @@ function errorText(error: unknown, mode: Mode): string {
  */
 export default function Login() {
   useForcedLightTheme()
-  const { data: user } = useMe()
+  const { data: user, isPending, isError, refetch } = useMe()
   const location = useLocation()
   const [params, setParams] = useSearchParams()
   const googleError = params.get('error')
@@ -87,6 +88,10 @@ export default function Login() {
   }, [googleError, setParams])
 
   const from = (location.state as { from?: string } | null)?.from ?? '/todos'
+  // Same as the signed-in app: the waking-up screen until the API answers,
+  // so nobody types a login into a server that isn't up yet.
+  if (isPending) return <BootScreen />
+  if (isError) return <BootScreen error onRetry={() => refetch()} />
   if (user) return <Navigate to={from} replace />
 
   if (mode) return <AuthPanel mode={mode} setMode={setMode} from={from} initialProblem={initialProblem} />
@@ -255,6 +260,15 @@ function AuthPanel({
             <button className="btn btn-primary btn-block auth-submit" type="submit" disabled={busy}>
               {isSignup ? (busy ? 'Creating account…' : 'Create account') : busy ? 'Logging in…' : 'Log in'}
             </button>
+            {isSignup && (
+              <p className="auth-legal">
+                By creating an account, you confirm you're 13 or older and agree to the{' '}
+                <Link to="/privacy" className="auth-link">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+            )}
           </form>
           <p className="auth-switch">
             {isSignup ? 'Already have an account? ' : 'New to Focus? '}
@@ -279,8 +293,6 @@ function GoogleButton({ from }: { from: string }) {
     <a
       className="auth-google"
       href={`/api/v1/auth/google/redirect?from=${encodeURIComponent(from)}`}
-      // Back from Google, the app waits for the API instead of showing the landing.
-      onClick={() => setSignedInHint(true)}
     >
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
         <path

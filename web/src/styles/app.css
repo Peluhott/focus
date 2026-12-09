@@ -318,6 +318,9 @@ button.side-item:disabled { cursor: default; opacity: 0.6; }
   padding: 0 var(--side) 48px; font-size: 14px; color: var(--f-muted);
 }
 .landing-footer-mark { font-family: var(--font-heading); font-weight: 600; font-size: 20px; color: var(--f-text); }
+.landing-footer-links { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.landing-footer-links a { color: inherit; }
+.landing-footer-links a:hover { color: var(--f-text); }
 @media (prefers-reduced-motion: reduce) { .landing-nav { transition: none; } }
 .form-error { font-size: 13px; margin: 0; color: var(--f-red); }
 
@@ -1128,6 +1131,24 @@ button.side-item:disabled { cursor: default; opacity: 0.6; }
 .settings-error svg { flex: none; }
 .settings-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 15px; margin-top: 5px; }
 .settings-saved { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; color: var(--f-muted); }
+.settings-danger { border-top: 1px solid var(--f-hair); padding-top: var(--space-6); }
+.settings-danger-form { display: grid; gap: var(--space-3); max-width: 420px; margin-top: var(--space-3); }
+
+/* — privacy policy (pages/Privacy.tsx): a plain public page, always light — */
+.privacy { max-width: 720px; margin: 0 auto; padding: var(--space-6) 16px 80px; color: var(--f-text); line-height: 1.6; }
+.privacy-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-8); }
+.privacy-mark { font-family: var(--font-heading); font-weight: 600; font-size: 20px; color: var(--f-text); text-decoration: none; }
+.privacy h1 { margin: 0 0 var(--space-1); }
+.privacy h2 { margin: var(--space-8) 0 var(--space-2); font-size: 22px; }
+.privacy p, .privacy ul { margin: 0 0 var(--space-3); }
+.privacy ul { padding-left: 1.25em; }
+.privacy li { margin-bottom: var(--space-1); }
+.privacy-updated { color: var(--f-muted); font-size: 14px; }
+.privacy a { color: var(--f-accent-ink); }
+.privacy-table-wrap { overflow-x: auto; margin: 0 0 var(--space-3); }
+.privacy table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.privacy th, .privacy td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--f-hair); }
+.privacy th { font-weight: 600; }
 .ws-list { display: grid; gap: 2px; max-width: 520px; margin-bottom: var(--space-3); }
 .ws-row { display: flex; align-items: center; gap: 8px; }
 .ws-name { font-size: 16px; }
@@ -1180,6 +1201,8 @@ button.side-item:disabled { cursor: default; opacity: 0.6; }
   color: var(--color-accent-700); text-decoration: underline;
 }
 .auth-link:hover { color: var(--f-text); }
+.auth-legal { margin: 0; font-size: 13px; line-height: 1.5; color: var(--f-muted); }
+.auth-legal .auth-link { font-weight: 500; }
 .auth-aside {
   flex: 1.4 1 460px; min-width: 0; box-sizing: border-box; background: var(--color-neutral-100);
   padding: var(--space-6) clamp(20px, 5vw, 72px);

@@ -10,3 +10,11 @@ export const updateAccountValidator = vine.compile(
     current_password: vine.string().optional(),
   })
 )
+
+/** DELETE /account: the password, or "DELETE" typed out for an account without one (Google). */
+export const deleteAccountValidator = vine.compile(
+  vine.object({
+    password: vine.string().maxLength(200).optional(),
+    confirm: vine.string().trim().maxLength(20).optional(),
+  })
+)

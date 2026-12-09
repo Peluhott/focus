@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, get, patch, post } from './api'
+import { ApiError, del, get, patch, post } from './api'
 import { rootClient } from './queryClient'
 import type { WorkspaceInfo } from './types'
 import type { ThemePref } from './theme'
@@ -27,30 +27,6 @@ type MeResponse = { user: User; workspaces: WorkspaceInfo[] }
 
 export const meKey = ['me'] as const
 
-/**
- * Whether this browser was signed in last time. Lets a signed-out visitor see
- * the landing page at once instead of waiting for the API (on Render, it can
- * take up to a minute to wake) to answer GET /auth/me.
- */
-const HINT = 'focus.signedIn'
-
-export function wasSignedIn(): boolean {
-  try {
-    return localStorage.getItem(HINT) === '1'
-  } catch {
-    return false
-  }
-}
-
-export function setSignedInHint(on: boolean) {
-  try {
-    if (on) localStorage.setItem(HINT, '1')
-    else localStorage.removeItem(HINT)
-  } catch {
-    // Storage off: every visit just waits for /auth/me.
-  }
-}
-
 /** The signed-in user, or null when signed out. */
 export function useMe() {
   return useQuery({
@@ -59,13 +35,9 @@ export function useMe() {
       try {
         const me = await get<MeResponse>('/auth/me')
         rootClient.setQueryData(workspacesKey, me.workspaces)
-        setSignedInHint(true)
         return me.user
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401) {
-          setSignedInHint(false)
-          return null
-        }
+        if (e instanceof ApiError && e.status === 401) return null
         throw e
       }
     },
@@ -79,7 +51,6 @@ export function useMe() {
 /** Signed in: the root client knows, and every workspace starts clean. */
 function signedIn({ user, workspaces }: MeResponse) {
   clearWorkspaceClients()
-  setSignedInHint(true)
   rootClient.setQueryData(workspacesKey, workspaces)
   rootClient.setQueryData(meKey, user)
 }
@@ -101,6 +72,14 @@ export function useSignup() {
   })
 }
 
+/** Signed out (or deleted): a full reload onto the landing page, so nothing from the session stays in memory. */
+function leave() {
+  clearWorkspaceClients()
+  rootClient.clear()
+  rootClient.setQueryData(meKey, null)
+  window.location.replace('/login')
+}
+
 export function useLogout() {
   return useMutation({
     mutationFn: async () => {
@@ -108,14 +87,7 @@ export function useLogout() {
       await flushPendingDeletes()
       return post('/auth/logout')
     },
-    onSettled: () => {
-      setSignedInHint(false)
-      clearWorkspaceClients()
-      rootClient.clear()
-      rootClient.setQueryData(meKey, null)
-      // A full reload onto the landing page: nothing from the session stays in memory.
-      window.location.replace('/login')
-    },
+    onSettled: leave,
   })
 }
 
@@ -135,5 +107,18 @@ export function useUpdateAccount() {
       qc.setQueryData(meKey, user)
       rootClient.setQueryData(meKey, user)
     },
+  })
+}
+
+/**
+ * DELETE /account: the account and everything in it, for good. Needs the
+ * password, or `confirm: "DELETE"` for an account without one (Google).
+ * Deletes still waiting on their Undo go out as the page unloads and fail
+ * (signed out); the data is gone anyway.
+ */
+export function useDeleteAccount() {
+  return useMutation({
+    mutationFn: (input: { password?: string; confirm?: string }) => del('/account', input),
+    onSuccess: leave,
   })
 }
