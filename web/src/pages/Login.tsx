@@ -20,10 +20,10 @@ import { useForcedLightTheme } from '../lib/theme'
 type Mode = 'login' | 'signup'
 
 /**
- * Sign in with Google is hidden for now: the OAuth client only takes accounts
- * at one school. The API side and the ?error= handling stay; flip to turn it on.
+ * Sign in with Google (the API needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET;
+ * without them the button lands back here with "isn't available"). Flip to hide it.
  */
-const GOOGLE_SIGN_IN = false
+const GOOGLE_SIGN_IN = true
 
 /** Matches the API (PATCH /account and POST /auth/signup). */
 const MIN_PASSWORD = 8
